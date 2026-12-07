@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student–Teacher Management System — Exam Assessment</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --card: #fff;
+        --ink: #1b2330;
+        --muted: #5b6678;
+        --line: #e2e6ed;
+        --accent: #2f5fd0;
+        --accent-soft: #e8eefc;
+        --ok: #17803d;
+        --ok-bg: #e6f6ec;
+        --bad: #b42318;
+        --bad-bg: #fdeceb;
+        --code-bg: #f1f3f7;
+        --pre-bg: #0f172a;
+        --pre-ink: #e6edf7;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e131b;
+          --card: #161d29;
+          --ink: #e7ecf3;
+          --muted: #9aa6b8;
+          --line: #273142;
+          --accent: #7aa2ff;
+          --accent-soft: #1b2740;
+          --ok: #4cc67a;
+          --ok-bg: #12301f;
+          --bad: #ff8a80;
+          --bad-bg: #3a1816;
+          --code-bg: #222c3c;
+          --pre-bg: #0a0f18;
+          --pre-ink: #e6edf7;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 70px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.6 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      .wrap {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 0 16px 80px;
+      }
+
+      /* top bar */
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+      }
+      .bar .in {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 10px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .bar nav a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        margin-right: 14px;
+      }
+      .bar nav a:hover {
+        text-decoration: underline;
+      }
+      .score {
+        font-size: 14px;
+        color: var(--muted);
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .score b {
+        color: var(--ink);
+      }
+      .score button {
+        font: inherit;
+        font-size: 13px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+        padding: 3px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .score button:hover {
+        background: var(--accent-soft);
+      }
+
+      header.hero {
+        padding: 36px 0 8px;
+      }
+      header.hero h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+        line-height: 1.25;
+      }
+      header.hero p {
+        margin: 4px 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .pill {
+        font-size: 13px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--card);
+      }
+      .pill.interactive {
+        background: var(--accent-soft);
+        border-color: transparent;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .badge {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        margin-left: 6px;
+        vertical-align: middle;
+      }
+
+      h2.sec {
+        margin: 48px 0 4px;
+        font-size: 22px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--accent);
+      }
+      .sec-note {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 6px 0 18px;
+      }
+      h2.sub {
+        font-size: 17px;
+        margin: 28px 0 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      article {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin: 0 0 16px;
+      }
+      .qn {
+        display: inline-block;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 13px;
+        padding: 2px 9px;
+        border-radius: 6px;
+        margin-right: 10px;
+        white-space: nowrap;
+        vertical-align: middle;
+      }
+
+      /* MCQ */
+      .qhead {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .qhead .qn {
+        margin-top: 2px;
+        flex: none;
+      }
+      .qbody {
+        flex: 1;
+        min-width: 0;
+      }
+      .qbody p {
+        margin: 0 0 8px;
+      }
+      ul.opts {
+        list-style: none;
+        margin: 12px 0 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      button.opt {
+        width: 100%;
+        text-align: left;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        cursor: pointer;
+      }
+      button.opt:hover:not(:disabled) {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      button.opt:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      button.opt .k {
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1.5px solid var(--line);
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      button.opt .t {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      button.opt:disabled {
+        cursor: default;
+      }
+      button.opt.correct {
+        border-color: var(--ok);
+        background: var(--ok-bg);
+      }
+      button.opt.correct .k {
+        background: var(--ok);
+        border-color: var(--ok);
+        color: #fff;
+      }
+      button.opt.wrong {
+        border-color: var(--bad);
+        background: var(--bad-bg);
+      }
+      button.opt.wrong .k {
+        background: var(--bad);
+        border-color: var(--bad);
+        color: #fff;
+      }
+      .fb {
+        margin-top: 14px;
+        border-top: 1px dashed var(--line);
+        padding-top: 12px;
+      }
+      .verdict {
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .verdict.ok {
+        color: var(--ok);
+      }
+      .verdict.no {
+        color: var(--bad);
+      }
+      .exp {
+        font-size: 15px;
+        color: var(--ink);
+      }
+      .exp p {
+        margin: 0 0 8px;
+      }
+
+      /* show answer */
+      button.show-answer {
+        margin-top: 12px;
+        padding: 7px 14px;
+        border: 1px solid var(--accent);
+        border-radius: 7px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.show-answer:hover {
+        filter: brightness(0.96);
+      }
+      button.show-answer:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* coding + descriptive */
+      article h3 {
+        margin: 0 0 10px;
+        font-size: 18px;
+        line-height: 1.35;
+      }
+      .stmt p {
+        margin: 0 0 8px;
+      }
+      .ans {
+        margin-top: 14px;
+        border-left: 4px solid var(--ok);
+        background: var(--ok-bg);
+        border-radius: 0 8px 8px 0;
+        padding: 12px 16px;
+      }
+      .ans-label {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ok);
+        margin-bottom: 6px;
+      }
+      .ans p {
+        margin: 0 0 10px;
+      }
+      .ans ul {
+        margin: 0 0 10px;
+        padding-left: 22px;
+      }
+      .ans li {
+        margin: 4px 0;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.88em;
+        background: var(--code-bg);
+        padding: 1px 5px;
+        border-radius: 4px;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        background: var(--pre-bg);
+        color: var(--pre-ink);
+        border-radius: 8px;
+        padding: 12px 14px;
+        overflow-x: auto;
+        margin: 8px 0 12px;
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+      pre code {
+        background: none;
+        padding: 0;
+        color: inherit;
+        font-size: inherit;
+        overflow-wrap: normal;
+      }
+      .tbl {
+        overflow-x: auto;
+        margin: 16px 0;
+      }
+      table {
+        border-collapse: collapse;
+        font-size: 14px;
+        width: 100%;
+        background: var(--card);
+      }
+      th,
+      td {
+        border: 1px solid var(--line);
+        padding: 8px 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: var(--accent-soft);
+      }
+
+      footer {
+        color: var(--muted);
+        font-size: 13px;
+        text-align: center;
+        margin-top: 40px;
+      }
+      @media (max-width: 560px) {
+        article {
+          padding: 14px;
+        }
+        header.hero h1 {
+          font-size: 23px;
+        }
+      }
+      @media print {
+        .bar {
+          display: none;
+        }
+        article {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <div class="in">
+        <nav>
+          <a href="#A">A · MCQs</a><a href="#B">B · Coding</a
+          ><a href="#C">C · Descriptive</a>
+        </nav>
+        <div class="score" aria-live="polite">
+          <span>Answered <b id="nAns">0</b>/105</span>
+          <span>Correct <b id="nOk">0</b></span>
+          <button type="button" id="reset">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <header class="hero">
+        <h1>Student–Teacher Management System — Exam Questionnaire</h1>
+        <p>
+          Full-Stack Assessment · ADO.NET, EF Core (DB-First &amp; Code-First),
+          AngularJS, React, JWT &amp; Testing
+        </p>
+        <div class="legend">
+          <span class="pill interactive"
+            >A · 105 MCQs — click an option to check it</span
+          >
+          <span class="pill">B · 50 coding problems, solution below each</span>
+          <span class="pill"
+            >C · 30 descriptive questions, model answer below each</span
+          >
+        </div>
+        <div class="tbl">
+          <table>
+            <thead>
+              <tr>
+                <th>Tag</th>
+                <th>Project</th>
+                <th>Data Access</th>
+                <th>Frontend</th>
+                <th>Passwords</th>
+                <th>Tests</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="tag">[A]</span> ADO.NET</td>
+                <td>
+                  StudentTeacherManagement (<code>StudentTeacherDB</code>)
+                </td>
+                <td>
+                  <code>SqlConnection</code>, <code>SqlCommand</code>,
+                  <code>SqlDataReader</code>; repository classes; no ORM
+                </td>
+                <td>AngularJS 1.8 services &amp; controllers</td>
+                <td>ASP.NET Core <code>PasswordHasher</code></td>
+                <td>
+                  xUnit + Moq; Jasmine + Karma + <code>$httpBackend</code>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="tag">[B]</span> EF Core DB-First</td>
+                <td>
+                  StudentTeacherManagement3 (<code>StudentTeacherDB3</code>)
+                </td>
+                <td>
+                  <code>Scaffold-DbContext</code>; service layer
+                  (<code>IStudentService</code>) over <code>DbContext</code>
+                </td>
+                <td>React + Vite + Axios</td>
+                <td>ASP.NET Core <code>PasswordHasher</code></td>
+                <td>xUnit + Moq + EF InMemory; Jest + RTL; Selenium</td>
+              </tr>
+              <tr>
+                <td><span class="tag">[C]</span> EF Core Code-First</td>
+                <td>
+                  StudentTeacherManagement2
+                  (<code>StudentTeacherManagementDB</code>)
+                </td>
+                <td>
+                  Entities + migrations; <code>IStudentRepository</code> over
+                  <code>ApplicationDbContext</code>
+                </td>
+                <td>React + Vite + Axios</td>
+                <td><code>BCrypt.Net-Next</code></td>
+                <td>xUnit + Moq; Jest + RTL; Selenium</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </header>
+
+      <section id="A">
+        <h2 class="sec">Section A — Multiple-Choice Questions</h2>
+        <p class="sec-note">
+          Pick an option. Right: it turns green. Wrong: it turns red and the
+          correct option is highlighted. The explanation appears after you
+          answer.
+        </p>
+        <button
+          type="button"
+          class="show-answer"
+          id="showAllAnswers"
+          aria-expanded="false"
+        >
+          Show All Answers
+        </button>
+        <h2 class="sub">A.1 — Simple: Basic Recall (Q1–Q35)</h2>
+<article class="q" id="q1" data-ans="B"><div class="qhead"><span class="qn">Q1</span><div class="qbody"><p>Which ADO.NET class is used to open a connection to SQL Server?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">SqlCommand</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">SqlConnection</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">SqlDataReader</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">SqlParameter</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>SqlConnection represents the open session to the database; SqlCommand runs statements over it.</p></div></div></article>
+<article class="q" id="q2" data-ans="C"><div class="qhead"><span class="qn">Q2</span><div class="qbody"><p>In the ADO.NET version <span class="tag">[A]</span>, which object reads query results one row at a time, forward-only?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">DataTable</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">SqlConnection</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">SqlDataReader</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">SqlDataAdapter</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>SqlDataReader is a connected, forward-only, read-only cursor over the result set.</p></div></div></article>
+<article class="q" id="q3" data-ans="D"><div class="qhead"><span class="qn">Q3</span><div class="qbody"><p>Which data-access technology did the AngularJS project <span class="tag">[A]</span> use?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Entity Framework Core</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Dapper</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">NHibernate</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Plain ADO.NET with no ORM</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The assignment required SqlConnection/SqlCommand/SqlDataReader and no ORM.</p></div></div></article>
+<article class="q" id="q4" data-ans="A"><div class="qhead"><span class="qn">Q4</span><div class="qbody"><p>In EF Core, what does a DbContext represent?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">A session/unit of work used to query and save entities</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">A single database table</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">A migration file</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">A JWT validation handler</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>DbContext manages querying, change tracking and persistence for a database session.</p></div></div></article>
+<article class="q" id="q5" data-ans="C"><div class="qhead"><span class="qn">Q5</span><div class="qbody"><p>What does DbSet&lt;Student&gt; represent?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">An in-memory List with no database link</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">A SQL connection string</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">A queryable set of Student entities mapped to a table</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">A foreign key constraint</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>EF Core translates LINQ on a DbSet into SQL against the mapped table.</p></div></div></article>
+<article class="q" id="q6" data-ans="B"><div class="qhead"><span class="qn">Q6</span><div class="qbody"><p>Which method sends tracked changes (inserts, updates, deletes) to the database asynchronously?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">AddAsync</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">SaveChangesAsync</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">ToListAsync</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">FirstOrDefaultAsync</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>AddAsync only marks an entity as Added; SaveChangesAsync issues the SQL.</p></div></div></article>
+<article class="q" id="q7" data-ans="D"><div class="qhead"><span class="qn">Q7</span><div class="qbody"><p>Which approach starts from an existing database and generates C# classes from it?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Code-First</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Model-First</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Hot reload</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Database-First</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Database-First reverse-engineers the schema into entities and a DbContext <span class="tag">[B]</span>.</p></div></div></article>
+<article class="q" id="q8" data-ans="A"><div class="qhead"><span class="qn">Q8</span><div class="qbody"><p>Which approach starts from C# entity classes and a DbContext and generates the schema through migrations?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Code-First</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Database-First</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">ADO.NET</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Scaffolding</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Used in project <span class="tag">[C]</span>: model, then migrations add , then database update .</p></div></div></article>
+<article class="q" id="q9" data-ans="C"><div class="qhead"><span class="qn">Q9</span><div class="qbody"><p>Which Package Manager Console command reverse-engineers a database into EF Core classes?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Add-Migration</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Update-Database</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Scaffold-DbContext</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Install-Package</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Scaffold-DbContext reads tables, columns, keys and relationships and generates entities plus a DbContext.</p></div></div></article>
+<article class="q" id="q10" data-ans="B"><div class="qhead"><span class="qn">Q10</span><div class="qbody"><p>Which CLI command creates a new EF Core migration?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">dotnet ef database update</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">dotnet ef migrations add</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">dotnet ef dbcontext scaffold</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">dotnet build</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>dotnet ef migrations add InitialCreate was the first step in project <span class="tag">[C]</span>.</p></div></div></article>
+<article class="q" id="q11" data-ans="D"><div class="qhead"><span class="qn">Q11</span><div class="qbody"><p>Which CLI command applies pending migrations to SQL Server?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">dotnet ef migrations add</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">dotnet ef migrations remove</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">dotnet restore</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">dotnet ef database update</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>It runs the Up() methods of unapplied migrations.</p></div></div></article>
+<article class="q" id="q12" data-ans="A"><div class="qhead"><span class="qn">Q12</span><div class="qbody"><p>What does DTO stand for?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Data Transfer Object</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Database Table Object</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Direct Transaction Operation</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Dynamic Type Object</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>A DTO defines the shape of data crossing the API boundary.</p></div></div></article>
+<article class="q" id="q13" data-ans="B"><div class="qhead"><span class="qn">Q13</span><div class="qbody"><p>What does JWT stand for?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Java Web Technology</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">JSON Web Token</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">JavaScript Web Transfer</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Joined Web Table</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>A signed token carrying claims such as user ID, email and role.</p></div></div></article>
+<article class="q" id="q14" data-ans="C"><div class="qhead"><span class="qn">Q14</span><div class="qbody"><p>How does the frontend send the JWT on protected requests?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">In the URL query string</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">In a cookie named jwt only</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">In the Authorization: Bearer &lt;token&gt; header</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">In the request body of every GET</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>All three projects use an interceptor to add the Bearer header.</p></div></div></article>
+<article class="q" id="q15" data-ans="A"><div class="qhead"><span class="qn">Q15</span><div class="qbody"><p>What does HTTP 401 Unauthorized mean in these projects?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Missing or invalid authentication</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">The caller is authenticated but lacks the role</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">The record was not found</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The server crashed</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>401 = not authenticated (no token, bad token, expired token, wrong password at login).</p></div></div></article>
+<article class="q" id="q16" data-ans="D"><div class="qhead"><span class="qn">Q16</span><div class="qbody"><p>What does HTTP 403 Forbidden mean?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">The token is expired</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">The URL is wrong</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">The email already exists</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The user is authenticated but not permitted (for example, a Student calling POST)</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The identity is known, but the role does not allow the action.</p></div></div></article>
+<article class="q" id="q17" data-ans="B"><div class="qhead"><span class="qn">Q17</span><div class="qbody"><p>Which status code does the API return when a requested student does not exist?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">200</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">404</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">401</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">409</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>NotFound for a missing record.</p></div></div></article>
+<article class="q" id="q18" data-ans="C"><div class="qhead"><span class="qn">Q18</span><div class="qbody"><p>Which status code signals that a new student record was created?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">200 OK</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">204 No Content</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">201 Created</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">302 Found</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Returned by CreatedAtAction, which also points to the GET-by-id URL.</p></div></div></article>
+<article class="q" id="q19" data-ans="A"><div class="qhead"><span class="qn">Q19</span><div class="qbody"><p>Which status code is used when registering an email that already exists <span class="tag">[B]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">409 Conflict</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">403 Forbidden</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">404 Not Found</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">204 No Content</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>A uniqueness conflict; the UNIQUE index on Users.Email is the database-level backstop.</p></div></div></article>
+<article class="q" id="q20" data-ans="D"><div class="qhead"><span class="qn">Q20</span><div class="qbody"><p>What does CORS stand for?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Central Origin Routing System</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Cross-Object Resource Serialization</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Client-Only Request Security</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Cross-Origin Resource Sharing</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>A browser policy controlling calls from one origin (port) to another.</p></div></div></article>
+<article class="q" id="q21" data-ans="B"><div class="qhead"><span class="qn">Q21</span><div class="qbody"><p>Which password-hashing library did the Code-First project <span class="tag">[C]</span> use?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">ASP.NET Core PasswordHasher only</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">BCrypt.Net-Next</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">MD5</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Base64 encoding</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Projects <span class="tag">[A]</span> and <span class="tag">[B]</span> used PasswordHasher; project <span class="tag">[C]</span> used BCrypt.</p></div></div></article>
+<article class="q" id="q22" data-ans="C"><div class="qhead"><span class="qn">Q22</span><div class="qbody"><p>Which attribute limits an action to Teachers only?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">[AllowAnonymous]</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">[Authorize]</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">[Authorize(Roles = &quot;Teacher&quot;)]</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">[HttpTeacher]</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Role-based authorization via the role claim in the JWT.</p></div></div></article>
+<article class="q" id="q23" data-ans="A"><div class="qhead"><span class="qn">Q23</span><div class="qbody"><p>Where is the SQL connection string kept in project <span class="tag">[A]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">The DefaultConnection entry in appsettings.json</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Inside the AngularJS app.js</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">In the JWT</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">In the Git commit message</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Read through configuration; project <span class="tag">[A]</span> used Windows Integrated Authentication, so no password was stored.</p></div></div></article>
+<article class="q" id="q24" data-ans="D"><div class="qhead"><span class="qn">Q24</span><div class="qbody"><p>Which library creates a mock of IStudentRepository in backend unit tests?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Jasmine</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Karma</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Selenium</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Moq</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Moq substitutes the dependency so no live SQL Server is needed.</p></div></div></article>
+<article class="q" id="q25" data-ans="B"><div class="qhead"><span class="qn">Q25</span><div class="qbody"><p>In AngularJS tests <span class="tag">[A]</span>, which service simulates API responses without a running server?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">$scope</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">$httpBackend</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">$routeProvider</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">$rootElement</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>It comes from angular-mocks and lets tests set expected requests and canned responses.</p></div></div></article>
+<article class="q" id="q26" data-ans="A"><div class="qhead"><span class="qn">Q26</span><div class="qbody"><p>Which tools were used for React component tests <span class="tag">[B]</span><span class="tag">[C]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Jest and React Testing Library</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Jasmine and Karma</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">xUnit and Moq</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Postman only</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Jasmine/Karma belong to the AngularJS project <span class="tag">[A]</span>.</p></div></div></article>
+<article class="q" id="q27" data-ans="C"><div class="qhead"><span class="qn">Q27</span><div class="qbody"><p>What is Selenium WebDriver used for in these projects?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Hashing passwords</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Generating migrations</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Automating a real browser for end-to-end tests</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Compiling React</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>It drives Chrome through login, registration and CRUD flows.</p></div></div></article>
+<article class="q" id="q28" data-ans="B"><div class="qhead"><span class="qn">Q28</span><div class="qbody"><p>What is the main purpose of the repository pattern?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">To encrypt data</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">To abstract data access behind an interface</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">To create JWTs</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">To style the UI</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Controllers depend on an interface; the implementation holds ADO.NET or EF Core details.</p></div></div></article>
+<article class="q" id="q29" data-ans="D"><div class="qhead"><span class="qn">Q29</span><div class="qbody"><p>What is dependency injection?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Copying code between classes</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Injecting SQL into a query</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">A way to encrypt tokens</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The framework supplies a class&#x27;s dependencies instead of the class constructing them</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Registered in Program.cs and received through constructors.</p></div></div></article>
+<article class="q" id="q30" data-ans="A"><div class="qhead"><span class="qn">Q30</span><div class="qbody"><p>What does AddScoped mean for a service?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">One instance per HTTP request</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">One instance for the whole application</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">A new instance on every method call</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The service runs only in tests</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Scoped matches the per-request lifetime of a DbContext.</p></div></div></article>
+<article class="q" id="q31" data-ans="C"><div class="qhead"><span class="qn">Q31</span><div class="qbody"><p>What are .NET User Secrets used for?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Storing production secrets permanently</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Compressing the database</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Keeping development secrets (JWT key, connection string) outside the source tree</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Storing React components</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>secrets.json lives in the user profile, not the repository. It is a development aid, not a production vault.</p></div></div></article>
+<article class="q" id="q32" data-ans="B"><div class="qhead"><span class="qn">Q32</span><div class="qbody"><p>What is a .gitignore file for?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Speeding up SQL queries</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Telling Git which files and folders not to track</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Deleting files from GitHub history</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Signing commits</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>It excludes bin/, obj/, .vs/, node_modules, secrets and environment files.</p></div></div></article>
+<article class="q" id="q33" data-ans="D"><div class="qhead"><span class="qn">Q33</span><div class="qbody"><p>Which C# type did EF Core scaffold for a SQL DATE column <span class="tag">[B]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">string</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">DateTime with time zone</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">int</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">DateOnly</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>DateOnly maps to DATE and carries no time component.</p></div></div></article>
+<article class="q" id="q34" data-ans="A"><div class="qhead"><span class="qn">Q34</span><div class="qbody"><p>Which database constraint prevents two users from sharing the same email?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">UNIQUE</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">CHECK</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">DEFAULT</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">IDENTITY</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Project <span class="tag">[B]</span> declares Email NVARCHAR(150) NOT NULL UNIQUE ; project <span class="tag">[C]</span> uses a unique index.</p></div></div></article>
+<article class="q" id="q35" data-ans="C"><div class="qhead"><span class="qn">Q35</span><div class="qbody"><p>Password hashing is best described as:</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Reversible encryption with a key</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Compression of the password</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">A one-way transformation verified by re-hashing the input</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Storing the password in Base64</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The original password is never stored or recoverable; login compares hash results.</p></div></div></article>
+<h2 class="sub">A.2 — Moderate (Q36–Q70)</h2>
+<article class="q" id="q36" data-ans="C"><div class="qhead"><span class="qn">Q36</span><div class="qbody"><p>Why does the ADO.NET repository <span class="tag">[A]</span> use parameterized SqlCommand objects?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">They run faster than all other queries</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">They avoid opening a connection</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Values stay separate from the SQL text, which prevents SQL injection</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">They allow the repository to return DataSets only</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The database treats parameter values as data, never as executable SQL.</p></div></div></article>
+<article class="q" id="q37" data-ans="A"><div class="qhead"><span class="qn">Q37</span><div class="qbody"><p>Why wrap SqlConnection and SqlDataReader in using blocks?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">They are disposed deterministically, returning the connection to the pool even on exceptions</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">It makes queries asynchronous</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">It encrypts the connection</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">It caches results</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Without disposal, connections leak and the pool is exhausted under load.</p></div></div></article>
+<article class="q" id="q38" data-ans="D"><div class="qhead"><span class="qn">Q38</span><div class="qbody"><p>Which ADO.NET method fits a DELETE statement when you want the number of affected rows?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">ExecuteReader</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">ExecuteScalar</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Fill</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">ExecuteNonQuery</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>ExecuteNonQuery returns rows affected for INSERT/UPDATE/DELETE. ExecuteScalar returns the first column of the first row, for example a COUNT.</p></div></div></article>
+<article class="q" id="q39" data-ans="B"><div class="qhead"><span class="qn">Q39</span><div class="qbody"><p>SqlDataAdapter and DataTable are examples of:</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Connected, forward-only access</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Disconnected, in-memory data access</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">EF Core change tracking</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">JWT claims</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The adapter fills a DataTable that you can use after the connection closes. Project <span class="tag">[A]</span> used direct reader-based operations instead.</p></div></div></article>
+<article class="q" id="q40" data-ans="A"><div class="qhead"><span class="qn">Q40</span><div class="qbody"><p>What does AsNoTracking() do in _context.Students.AsNoTracking().ToListAsync() <span class="tag">[C]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Skips change tracking for read-only results, reducing overhead</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Disables SQL generation</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Prevents the query from running</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Turns the query into a stored procedure</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Entities returned are not tracked, so modifications to them are not detected by SaveChanges.</p></div></div></article>
+<article class="q" id="q41" data-ans="C"><div class="qhead"><span class="qn">Q41</span><div class="qbody"><p>Why was -NoOnConfiguring used with Scaffold-DbContext <span class="tag">[B]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">To skip generating entities</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">To make migrations faster</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">To avoid a hard-coded connection string inside the generated DbContext</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">To enable change tracking</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The connection string is supplied through AddDbContext and User Secrets, so credentials are not embedded in generated code.</p></div></div></article>
+<article class="q" id="q42" data-ans="B"><div class="qhead"><span class="qn">Q42</span><div class="qbody"><p>In the scaffolded Student entity <span class="tag">[B]</span>, why is UserId typed int?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">The primary key must be nullable</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">The foreign key column Students.UserId allows NULL</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">EF Core makes every FK nullable</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">It stores a DateOnly value</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Schema nullability flows into the C# type, making the Student-to-User relationship optional.</p></div></div></article>
+<article class="q" id="q43" data-ans="D"><div class="qhead"><span class="qn">Q43</span><div class="qbody"><p>Why are scaffolded entity classes declared partial ?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">To make them abstract</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">To hide them from the compiler</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">To make them serializable</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">So you can extend them in another file without editing generated code</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Re-scaffolding with -Force overwrites generated files, so custom logic belongs in a separate partial class.</p></div></div></article>
+<article class="q" id="q44" data-ans="A"><div class="qhead"><span class="qn">Q44</span><div class="qbody"><p>The DTO property is DOB but the scaffolded entity property is Dob <span class="tag">[B]</span>. What does this imply?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">The service layer must map between them explicitly</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">EF Core maps them automatically</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">The code will not compile</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The database column is renamed</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>DTOs and entities are separate types, and mapping is done in the service.</p></div></div></article>
+<article class="q" id="q45" data-ans="C"><div class="qhead"><span class="qn">Q45</span><div class="qbody"><p>In an EF Core migration, what are Up() and Down() for?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Move rows up and down in a table</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Scroll the UI</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Apply the schema change, and revert it</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Start and stop IIS Express</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Up applies the change; Down reverses it. The model snapshot records the model state for the next diff.</p></div></div></article>
+<article class="q" id="q46" data-ans="B"><div class="qhead"><span class="qn">Q46</span><div class="qbody"><p>What does the __EFMigrationsHistory table store <span class="tag">[C]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">User passwords</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Which migrations have already been applied to the database</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">JWT tokens</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Student records</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>EF uses it to decide which migrations still need to run.</p></div></div></article>
+<article class="q" id="q47" data-ans="A"><div class="qhead"><span class="qn">Q47</span><div class="qbody"><p>What is the correct middleware order in these APIs?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">UseCors, UseAuthentication, UseAuthorization, MapControllers</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">UseAuthorization, UseAuthentication, UseCors, MapControllers</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">MapControllers, UseCors, UseAuthentication, UseAuthorization</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">UseAuthentication, MapControllers, UseAuthorization, UseCors</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>CORS first so preflight and error responses carry headers; authentication builds the user; authorization checks it; then endpoints run.</p></div></div></article>
+<article class="q" id="q48" data-ans="C"><div class="qhead"><span class="qn">Q48</span><div class="qbody"><p>Which of these does JWT bearer validation check in these projects?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">The user&#x27;s browser version</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">The student&#x27;s department</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Signature, issuer, audience and token lifetime</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Only that the token is non-empty</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The signature proves integrity. Issuer and audience must match configuration. Lifetime must not be expired.</p></div></div></article>
+<article class="q" id="q49" data-ans="B"><div class="qhead"><span class="qn">Q49</span><div class="qbody"><p>Which claim type lets [Authorize(Roles = &quot;Teacher&quot;)] work?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">ClaimTypes.Email</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">ClaimTypes.Role</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">ClaimTypes.Name</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">JwtRegisteredClaimNames.Jti</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The role claim populates ClaimsPrincipal.IsInRole , which the attribute checks.</p></div></div></article>
+<article class="q" id="q50" data-ans="D"><div class="qhead"><span class="qn">Q50</span><div class="qbody"><p>Why return a StudentDto instead of the EF entity?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">DTOs are always faster</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Entities cannot be serialized</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">EF requires DTOs</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">It controls the public contract and avoids leaking navigation or internal fields</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>For example, the User entity holds PasswordHash, which must never reach the client.</p></div></div></article>
+<article class="q" id="q51" data-ans="A"><div class="qhead"><span class="qn">Q51</span><div class="qbody"><p>What is the main testing benefit of IStudentRepository <span class="tag">[C]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Controller tests can use a Moq mock instead of a database</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">It speeds up SQL Server</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">It removes the need for DI</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">It encrypts connection strings</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The controller depends on the abstraction, so unit tests isolate controller behavior.</p></div></div></article>
+<article class="q" id="q52" data-ans="C"><div class="qhead"><span class="qn">Q52</span><div class="qbody"><p>Which statement about hashing versus encryption is correct?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Both are always reversible</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Hashing needs a key to reverse</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Hashing is one-way; encryption is reversible with a key</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">They are identical</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Passwords should be hashed, not encrypted, so the original can never be recovered.</p></div></div></article>
+<article class="q" id="q53" data-ans="B"><div class="qhead"><span class="qn">Q53</span><div class="qbody"><p>In projects <span class="tag">[B]</span> and <span class="tag">[C]</span> the token is kept in a JavaScript variable. What happens on page refresh?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">The token is renewed automatically</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">The token is lost and the user must log in again</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">The token moves to localStorage</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The API restores the session</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>In-memory storage does not survive reload. This limits persistence but does not fully remove XSS risk.</p></div></div></article>
+<article class="q" id="q54" data-ans="D"><div class="qhead"><span class="qn">Q54</span><div class="qbody"><p>What does the Axios request interceptor do?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Validates the JWT signature</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Applies CORS headers</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Hashes passwords</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Adds the Authorization header to outgoing requests when a token exists</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Centralizing this avoids repeating headers in each service call.</p></div></div></article>
+<article class="q" id="q55" data-ans="A"><div class="qhead"><span class="qn">Q55</span><div class="qbody"><p>In project <span class="tag">[A]</span>, where was the JWT stored and how was it attached?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">In localStorage (jwtToken), attached by an AngularJS HTTP interceptor</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">In a server session</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">In a hidden form field</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">In the URL hash</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Logout clears the stored token and user state.</p></div></div></article>
+<article class="q" id="q56" data-ans="C"><div class="qhead"><span class="qn">Q56</span><div class="qbody"><p>Why must secrets never go into VITE_ environment variables?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Vite deletes them</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">They are encrypted twice</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">They are bundled into browser code and visible to users</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">They only work in production</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>VITE_API_BASE_URL is fine because it is public; keys and passwords are not.</p></div></div></article>
+<article class="q" id="q57" data-ans="B"><div class="qhead"><span class="qn">Q57</span><div class="qbody"><p>In a controller test, Mock&lt;IStudentService&gt; replaces which part?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">The browser</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">The service dependency, so no SQL Server is needed</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">The HTTP server</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The JWT middleware</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The test arranges a return value, calls the action and asserts the IActionResult.</p></div></div></article>
+<article class="q" id="q58" data-ans="D"><div class="qhead"><span class="qn">Q58</span><div class="qbody"><p>What is the EF Core InMemory provider used for in project <span class="tag">[B]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Production hosting</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Scaffolding</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Hashing passwords</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Testing service logic without a real SQL Server</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>It exercises LINQ and SaveChanges, but it is not a full SQL Server emulation.</p></div></div></article>
+<article class="q" id="q59" data-ans="A"><div class="qhead"><span class="qn">Q59</span><div class="qbody"><p>What does CreatedAtAction return?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">201 Created with a Location pointing at the GET-by-id route</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">200 OK with an empty body</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">404 Not Found</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">302 Redirect to login</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>It tells the client where to fetch the new resource.</p></div></div></article>
+<article class="q" id="q60" data-ans="C"><div class="qhead"><span class="qn">Q60</span><div class="qbody"><p>In project <span class="tag">[C]</span>, a successful PUT or DELETE returns which status?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">201</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">200 with a message</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">204 No Content</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">409</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Success without a response body. Project <span class="tag">[B]</span> returned 200 with a message for delete.</p></div></div></article>
+<article class="q" id="q61" data-ans="B"><div class="qhead"><span class="qn">Q61</span><div class="qbody"><p>Why is the frontend-only Teacher Registration Code in project <span class="tag">[B]</span> not a security control?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Browsers ignore hidden fields</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">A caller can bypass React and send Designation = Teacher directly to the registration API</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">JWTs cannot carry roles</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The field is encrypted</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Role assignment must be enforced on the server.</p></div></div></article>
+<article class="q" id="q62" data-ans="D"><div class="qhead"><span class="qn">Q62</span><div class="qbody"><p>How does project <span class="tag">[C]</span> handle the Teacher registration code?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Hard-coded in React</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Stored in localStorage</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Sent in the URL</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Validated by the API against a value stored in User Secrets</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>This is the server-side control missing from project <span class="tag">[B]</span>.</p></div></div></article>
+<article class="q" id="q63" data-ans="A"><div class="qhead"><span class="qn">Q63</span><div class="qbody"><p>What does Trusted_Connection=True mean in the connection string?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Windows Integrated Authentication is used, so no SQL password is stored</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">The server certificate is validated strictly</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">The connection is read-only</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Encryption is disabled</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>SQL Server trusts the Windows identity of the process.</p></div></div></article>
+<article class="q" id="q64" data-ans="C"><div class="qhead"><span class="qn">Q64</span><div class="qbody"><p>What does TrustServerCertificate=True do?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Forces certificate pinning</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Disables SQL authentication</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Accepts the server certificate without chain validation (convenient for development)</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Turns on MARS</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>It is a local-development convenience; production should validate certificates.</p></div></div></article>
+<article class="q" id="q65" data-ans="B"><div class="qhead"><span class="qn">Q65</span><div class="qbody"><p>Which origin did the CORS policy allow in project <span class="tag">[A]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">http://localhost:5173</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">http://localhost:5500</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">http://localhost:55001</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Any origin with credentials</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The AngularJS frontend ran on Python&#x27;s HTTP server on port 5500, while the API ran on 55001 under IIS Express. Projects <span class="tag">[B]</span> and <span class="tag">[C]</span> allow 5173 (Vite).</p></div></div></article>
+<article class="q" id="q66" data-ans="D"><div class="qhead"><span class="qn">Q66</span><div class="qbody"><p>Why did the team use npm.cmd in PowerShell?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">npm.ps1 is deprecated</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">npm.cmd is faster</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">It installs fewer packages</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The execution policy blocked npm.ps1, and npm.cmd avoids changing the machine- wide policy</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The same workaround applies to npx.</p></div></div></article>
+<article class="q" id="q67" data-ans="A"><div class="qhead"><span class="qn">Q67</span><div class="qbody"><p>Which endpoints are Teacher-only in all three versions?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">POST, PUT and DELETE on students</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">GET all and GET by id</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">POST /auth/login</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">POST /auth/register</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Reads are open to Student and Teacher; mutations need the Teacher role.</p></div></div></article>
+<article class="q" id="q68" data-ans="C"><div class="qhead"><span class="qn">Q68</span><div class="qbody"><p>What does the nullable Students.UserId mean in project <span class="tag">[B]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Every student must have a login</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Users can have no students</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">A student row can exist without a linked user account</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The primary key may be NULL</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The service creates students with UserId = null .</p></div></div></article>
+<article class="q" id="q69" data-ans="B"><div class="qhead"><span class="qn">Q69</span><div class="qbody"><p>What does CHECK (Designation IN (&#x27;Student&#x27;,&#x27;Teacher&#x27;)) provide?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Faster joins</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">A database-level guarantee, even for rows inserted outside the API</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Automatic role claims</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Password complexity</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>API validation complements database constraints; it does not replace them.</p></div></div></article>
+<article class="q" id="q70" data-ans="D"><div class="qhead"><span class="qn">Q70</span><div class="qbody"><p>Why is deleting a committed secret in a later commit not enough?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Git forbids deletions</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">The secret is re-added on every pull</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">GitHub encrypts old commits</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The secret remains in Git history, so it must be rotated</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Rotate or revoke the exposed secret and consider history cleanup.</p></div></div></article>
+<h2 class="sub">A.3 — Tricky: Application, Comparison, Debugging &amp; Design (Q71–Q105)</h2>
+<article class="q" id="q71" data-ans="B"><div class="qhead"><span class="qn">Q71</span><div class="qbody"><p>A controller test arranges mock.Setup(r =&gt; r.GetByIdAsync(42)).ReturnsAsync((Student?)null) and calls GetStudent(42) <span class="tag">[C]</span>. What should the action return?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">200 OK with an empty body</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">404 Not Found</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">401 Unauthorized</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">500 Internal Server Error</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>A missing record maps to NotFound, matching the recorded test GetStudent_InvalidId_ReturnsNotFound.</p></div></div></article>
+<article class="q" id="q72" data-ans="A"><div class="qhead"><span class="qn">Q72</span><div class="qbody"><p>A user logs in as Student, receives a valid, unexpired JWT, and sends POST /api/student. What is the response?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">403 Forbidden</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">401 Unauthorized</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">201 Created</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">404 Not Found</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Authentication succeeded, so 401 is wrong. The role claim fails [Authorize(Roles = &quot;Teacher&quot;)] , giving 403.</p></div></div></article>
+<article class="q" id="q73" data-ans="C"><div class="qhead"><span class="qn">Q73</span><div class="qbody"><p>The same Student calls GET /api/student an hour later with the one-hour token from project <span class="tag">[B]</span>. What happens?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">403 Forbidden</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">200 OK, because the role is still valid</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">401 Unauthorized, because lifetime validation fails</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">404 Not Found</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>An expired token is treated as unauthenticated.</p></div></div></article>
+<article class="q" id="q74" data-ans="D"><div class="qhead"><span class="qn">Q74</span><div class="qbody"><p>Every Teacher request returns 403 even though login succeeds. Decoding the token shows no role claim of the type the API expects. Which is the most likely cause?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">CORS misconfiguration</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">A missing AsNoTracking call</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">The database CHECK constraint</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The JWT was issued without a role claim that maps to ClaimTypes.Role</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>[Authorize(Roles=...)] evaluates IsInRole , which needs the correct role claim type in the token.</p></div></div></article>
+<article class="q" id="q75" data-ans="A"><div class="qhead"><span class="qn">Q75</span><div class="qbody"><p>A developer places app.UseAuthorization() before app.UseAuthentication() . What is the typical symptom?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Protected endpoints reject valid tokens, because no authenticated user exists when authorization runs</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Nothing changes</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Migrations fail</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Only CORS breaks</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Authentication must populate HttpContext.User before authorization evaluates it.</p></div></div></article>
+<article class="q" id="q76" data-ans="B"><div class="qhead"><span class="qn">Q76</span><div class="qbody"><p>The browser shows a CORS error on a preflight request, and the API logs show the preflight reached the auth layer. Which is the most plausible fix?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Add the Authorization header manually</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Call UseCors before authentication and authorization, with the frontend origin allowed</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Switch the project to Code-First</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Store the token in localStorage</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>OPTIONS preflights carry no token; CORS must handle them before auth middleware rejects them.</p></div></div></article>
+<article class="q" id="q77" data-ans="C"><div class="qhead"><span class="qn">Q77</span><div class="qbody"><p>In AngularJS <span class="tag">[A]</span>, the Register/Login toggle did not switch views because ng-if created a child scope. What fixed it?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Using $rootScope everywhere</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Replacing ng-if with CSS only</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Assigning through $parent.showRegister (or using an object)</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Reloading the page</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Assigning a primitive in a child scope shadows the parent&#x27;s value; $parent or dot-notation fixes it.</p></div></div></article>
+<article class="q" id="q78" data-ans="D"><div class="qhead"><span class="qn">Q78</span><div class="qbody"><p>A bank&#x27;s DBA team owns and changes the schema, and your app must integrate with it. Which approach fits best?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Code-First with migrations owned by the app</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">In-memory database only</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Delete the tables and regenerate</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Database-First scaffolding, treating the database as the source of truth</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Database-First suits an existing or DBA-controlled schema.</p></div></div></article>
+<article class="q" id="q79" data-ans="A"><div class="qhead"><span class="qn">Q79</span><div class="qbody"><p>A brand-new product with a small team wants schema changes versioned in source control. Which approach fits best?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Code-First with migrations</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Database-First with manual scripts only</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Raw SQL files with no model</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Editing production tables directly</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Code owns the schema evolution, and migrations record each change.</p></div></div></article>
+<article class="q" id="q80" data-ans="B"><div class="qhead"><span class="qn">Q80</span><div class="qbody"><p>A reviewer says &quot;DbContext is already a unit of work, so IStudentRepository is redundant.&quot; What is the best response?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Agree, because repositories are never useful</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Partly right: the abstraction adds code, but here it isolates data access and makes controller tests simple with Moq</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Disagree, because EF Core cannot be injected</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Disagree, because repositories make queries faster</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>It is a trade-off. It is justified when you want mockable boundaries, and unnecessary indirection otherwise.</p></div></div></article>
+<article class="q" id="q81" data-ans="C"><div class="qhead"><span class="qn">Q81</span><div class="qbody"><p>A service test with the EF InMemory provider passes, but the same code fails on SQL Server. Which explanation is most likely?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">InMemory is always more strict than SQL Server</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">xUnit cannot run on SQL Server</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">InMemory does not enforce relational features such as constraints or SQL translation</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Moq replaced the database</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>That is why SQL Server integration tests are listed as a recommended next step.</p></div></div></article>
+<article class="q" id="q82" data-ans="A"><div class="qhead"><span class="qn">Q82</span><div class="qbody"><p>Which test would actually catch a violation of CK_Users_Designation <span class="tag">[B]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">An integration test against a real SQL Server database</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">A Moq-based controller test</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">A Jest component test</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">An EF InMemory service test</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Only a real relational provider enforces CHECK constraints.</p></div></div></article>
+<article class="q" id="q83" data-ans="B"><div class="qhead"><span class="qn">Q83</span><div class="qbody"><p>To test that the controller returns 500 when the repository fails <span class="tag">[A]</span>, what should the Moq setup do?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Return an empty list</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Throw an exception from the mocked repository method and assert the 500 result</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Return null</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Call the real database</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>For example .Throws(new Exception()) or .ThrowsAsync(...) . Project <span class="tag">[A]</span> used a generic Exception rather than a real SqlException.</p></div></div></article>
+<article class="q" id="q84" data-ans="C"><div class="qhead"><span class="qn">Q84</span><div class="qbody"><p>After adding a column in SQL Server you re-scaffold with -Force , and your custom code inside Student.cs disappears. How should you have avoided this?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Never change the schema</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Remove -Force and ignore errors</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Keep custom logic in a separate partial class</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Move to ADO.NET</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Generated files are overwritten, so hand-written code lives elsewhere.</p></div></div></article>
+<article class="q" id="q85" data-ans="D"><div class="qhead"><span class="qn">Q85</span><div class="qbody"><p>Which is the correct Database-First workflow to add a column <span class="tag">[B]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Edit the entity, then run migrations add</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Edit only the React form</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Delete the DbContext</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Alter the table in SQL Server, re-scaffold and review, update DTO/service/UI, then re-run regression tests</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>SQL Server stays the source of truth, and the change must be carried through every layer.</p></div></div></article>
+<article class="q" id="q86" data-ans="A"><div class="qhead"><span class="qn">Q86</span><div class="qbody"><p>Which is the correct Code-First workflow to add an Age field to Student <span class="tag">[C]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Add the property, run migrations add , then database update</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Alter the table in SSMS, then scaffold</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Edit __EFMigrationsHistory by hand</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Restart IIS Express</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The migration calculates the diff from the model snapshot.</p></div></div></article>
+<article class="q" id="q87" data-ans="B"><div class="qhead"><span class="qn">Q87</span><div class="qbody"><p>Why can in-memory token storage be safer than localStorage, and why is it still not a complete defense?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Memory is encrypted by the browser</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">It does not persist across reloads or browser restarts, but an XSS script running in the page can still make authenticated calls</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">localStorage cannot hold strings</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">In-memory tokens never expire</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>It reduces persistence only. XSS prevention and a sound refresh strategy are still required.</p></div></div></article>
+<article class="q" id="q88" data-ans="C"><div class="qhead"><span class="qn">Q88</span><div class="qbody"><p>A JWT signing key was committed to GitHub by mistake. What is the best action?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Delete the file in the next commit and continue</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Make the repository private only</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Rotate the key (and move it to secrets), because history still contains it</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Rename the key</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Treat it as compromised, since tokens signed with it can be forged.</p></div></div></article>
+<article class="q" id="q89" data-ans="D"><div class="qhead"><span class="qn">Q89</span><div class="qbody"><p>In the repository <span class="tag">[C]</span>, GetAllAsync uses AsNoTracking, while GetByIdAsync does not. Why is that sensible?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">The by-id method is slower otherwise</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">AsNoTracking breaks FirstOrDefaultAsync</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Tracking is illegal for single rows</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The tracked entity returned by id can be modified and saved, while the list is read- only</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Update flows rely on change tracking, so read-only lists skip the overhead.</p></div></div></article>
+<article class="q" id="q90" data-ans="A"><div class="qhead"><span class="qn">Q90</span><div class="qbody"><p>A developer calls AddAsync(student) but returns 201 without calling SaveChangesAsync. What is the outcome?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Nothing is persisted; the row never reaches SQL Server</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">The row is saved automatically at the end of the request</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">An exception is always thrown</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The row is saved but without an ID</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>AddAsync only marks the entity Added. SaveChangesAsync writes it.</p></div></div></article>
+<article class="q" id="q91" data-ans="B"><div class="qhead"><span class="qn">Q91</span><div class="qbody"><p>A singleton service takes a scoped DbContext through its constructor. What is the problem?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">None; DI handles it</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">A captive dependency: the DbContext lives far longer than a request and may be shared across threads</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">The DbContext becomes read-only</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Migrations stop working</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Match lifetimes. Services that use a scoped DbContext should be scoped too.</p></div></div></article>
+<article class="q" id="q92" data-ans="C"><div class="qhead"><span class="qn">Q92</span><div class="qbody"><p>An ADO.NET repository <span class="tag">[A]</span> opens SqlConnection objects in a loop and never disposes them. What is the likely failure under load?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Faster queries</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">A compile error</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Connection pool exhaustion and timeouts</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Automatic transaction rollback of other users</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Undisposed connections are not returned to the pool.</p></div></div></article>
+<article class="q" id="q93" data-ans="D"><div class="qhead"><span class="qn">Q93</span><div class="qbody"><p>Which query construction in ADO.NET is vulnerable to SQL injection?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">WHERE Id = @Id with AddWithValue</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">A stored procedure with typed parameters</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">cmd.Parameters.Add(&quot;@Email&quot;, SqlDbType.NVarChar, 150)</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">&quot;... WHERE Email = &#x27;&quot; + email + &quot;&#x27;&quot;</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Concatenation lets input become part of the SQL text.</p></div></div></article>
+<article class="q" id="q94" data-ans="A"><div class="qhead"><span class="qn">Q94</span><div class="qbody"><p>A reader-based method calls ExecuteReader() but returns an empty list even though rows exist. What is the most likely bug?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">reader.Read() was never called in a loop to advance through rows</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">The connection string uses Windows authentication</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">The table has an IDENTITY column</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">The reader is forward-only</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>A SqlDataReader is positioned before the first row until Read() is called.</p></div></div></article>
+<article class="q" id="q95" data-ans="B"><div class="qhead"><span class="qn">Q95</span><div class="qbody"><p>A Student cannot see the Add button, yet curl can still create a student with a Teacher&#x27;s stolen token. What does this teach?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Hiding UI controls is the security boundary</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">UI hiding is usability only; the API must enforce authorization and protect tokens</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">CORS blocks curl</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Roles are unnecessary</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>CORS is a browser rule and does not stop non-browser clients; server-side checks do.</p></div></div></article>
+<article class="q" id="q96" data-ans="C"><div class="qhead"><span class="qn">Q96</span><div class="qbody"><p>A Jasmine test for an API failure prints ERROR status 500 yet passes. How should this be interpreted <span class="tag">[A]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">The suite is broken</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">$httpBackend is misconfigured</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">The test simulated a 500 response on purpose, and the console output came from the error-handling path</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Karma ignores failures</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Expected noise from a negative test is not a failing assertion.</p></div></div></article>
+<article class="q" id="q97" data-ans="D"><div class="qhead"><span class="qn">Q97</span><div class="qbody"><p>A Selenium test times out at line 50 in a WebDriverWait. What is the best first debugging step <span class="tag">[C]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Increase the timeout to 10 minutes</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Delete the test</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Disable authentication</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Read the exact line, then inspect the current URL, page text, browser console and API response</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The guide warns against assuming the records assertion was the failing wait.</p></div></div></article>
+<article class="q" id="q98" data-ans="A"><div class="qhead"><span class="qn">Q98</span><div class="qbody"><p>What can a Moq-based controller test NOT detect?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">A LINQ expression that cannot be translated to SQL, or a SQL constraint violation</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">A missing NotFound branch</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">A wrong status code on invalid input</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">A controller that ignores a repository result</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The mocked dependency never runs real SQL, so provider behavior needs integration tests.</p></div></div></article>
+<article class="q" id="q99" data-ans="B"><div class="qhead"><span class="qn">Q99</span><div class="qbody"><p>Why not return the EF Student entity (with its User navigation) directly from the API <span class="tag">[B]</span>?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">JSON cannot serialize entities</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">It can expose unwanted fields such as PasswordHash and create circular reference problems; a DTO controls the contract</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">EF forbids it</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Entities are slower to write</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The scaffolded User has a Students collection and Student has a User, so cycles are possible, and sensitive fields must stay hidden.</p></div></div></article>
+<article class="q" id="q100" data-ans="C"><div class="qhead"><span class="qn">Q100</span><div class="qbody"><p>Which password storage approach is best?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">SHA-256 with no salt</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Base64 of the password</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">A salted, adaptive hash such as BCrypt or ASP.NET Core PasswordHasher</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">AES encryption with a key in appsettings.json</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Slow, salted hashing resists brute force and rainbow tables; reversible encryption defeats the purpose.</p></div></div></article>
+<article class="q" id="q101" data-ans="D"><div class="qhead"><span class="qn">Q101</span><div class="qbody"><p>Two clients register the same email at the same time. Which design best protects data integrity?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Rely only on a JavaScript check</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Rely only on a Jest test</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Check in the controller only</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Check in the service (409) and keep the UNIQUE index as the final backstop</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>A race can pass the application check, but the database constraint still rejects the duplicate.</p></div></div></article>
+<article class="q" id="q102" data-ans="A"><div class="qhead"><span class="qn">Q102</span><div class="qbody"><p>Compare how project <span class="tag">[B]</span> and project <span class="tag">[C]</span> protect Teacher registration. Which statement is accurate?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t"><span class="tag">[C]</span> validates a code stored in User Secrets on the server, while <span class="tag">[B]</span>&#x27;s code field is frontend-only and bypassable</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Both validate on the server</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Neither has any registration code</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t"><span class="tag">[B]</span> validates on the server and <span class="tag">[C]</span> on the client</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>This is the key security difference noted in the guides.</p></div></div></article>
+<article class="q" id="q103" data-ans="B"><div class="qhead"><span class="qn">Q103</span><div class="qbody"><p>Microsoft.Data.SqlClient v8.0.0 caused a runtime platform error in project <span class="tag">[A]</span>. What was the resolution, and what is the lesson?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">Rewrite everything in EF Core; packages never matter</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">Downgrade to 7.1.1; check package and runtime compatibility when a runtime error appears after a package change</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">Disable the firewall</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Change the database name</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>Version compatibility with the runtime environment is a real source of failures.</p></div></div></article>
+<article class="q" id="q104" data-ans="C"><div class="qhead"><span class="qn">Q104</span><div class="qbody"><p>In project <span class="tag">[C]</span> the Student read-only Selenium test timed out although the dashboard showed records manually. Which cause is most plausible?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">SQL Server was offline</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">JWT was unsigned</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">The wait condition or selector does not match what the page actually renders</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">Moq was misconfigured</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>The guide&#x27;s advice is to wait for a UI condition that truly exists and avoid brittle selectors.</p></div></div></article>
+<article class="q" id="q105" data-ans="D"><div class="qhead"><span class="qn">Q105</span><div class="qbody"><p>Which situation best favors ADO.NET over EF Core?</p></div></div><ul class="opts"><li><button type="button" class="opt" data-k="A"><span class="k">A</span><span class="t">You want automatic migrations and change tracking</span></button></li><li><button type="button" class="opt" data-k="B"><span class="k">B</span><span class="t">You want LINQ everywhere</span></button></li><li><button type="button" class="opt" data-k="C"><span class="k">C</span><span class="t">You want to avoid writing any SQL</span></button></li><li><button type="button" class="opt" data-k="D"><span class="k">D</span><span class="t">You need explicit SQL control and minimal abstraction, and you accept more boilerplate</span></button></li></ul><div class="fb" hidden><div class="verdict" role="status"></div><div class="exp"><p>ADO.NET gives direct control; EF Core trades some control for productivity (LINQ, tracking, migrations).</p></div></div></article>
+      </section>
+
+      <section id="B">
+        <h2 class="sec">Section B — Scenario-Based Coding Questions</h2>
+        <p class="sec-note">
+          All questions use a generic <code>Course</code> entity
+          (<code>Id</code>, <code>Title</code>, <code>Credits</code>, optional
+          <code>Description</code>). Each problem is followed by its solution
+          and approach.
+        </p>
+        <h2 class="sub">B.1 — Data Access, EF Core, Repository &amp; DTOs (P1–P25)</h2>
+<article class="prob" id="p1"><h3><span class="qn">P1</span>basic, ADO.NET</h3><div class="stmt"><p>Write a method that returns the number of rows in a Courses  table</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>using ExecuteScalar .</code></pre><p><b>Approach:</b> open a connection inside using , run SELECT COUNT(*) , cast the scalar result. public int CountCourses(string connStr) { using var conn = new SqlConnection(connStr); using var cmd = new SqlCommand(&quot;SELECT COUNT(*) FROM Courses&quot;, conn); conn.Open(); return (int)cmd.ExecuteScalar(); }</p></div></article>
+<article class="prob" id="p2"><h3><span class="qn">P2</span>basic, ADO.NET</h3><div class="stmt"><p>Insert a course with a parameterized command and return the number of rows affected.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public int Insert(string connStr, string title, int credits)
+{
+    const string sql = &quot;INSERT INTO Courses (Title, Credits) VALUES (@Title, 
+@Credits)&quot;;
+    using var conn = new SqlConnection(connStr);
+    using var cmd = new SqlCommand(sql, conn);
+    cmd.Parameters.Add(&quot;@Title&quot;, SqlDbType.NVarChar, 100).Value = title;
+    cmd.Parameters.Add(&quot;@Credits&quot;, SqlDbType.Int).Value = credits;
+    conn.Open();
+    return cmd.ExecuteNonQuery();
+}</code></pre><p><b>Approach:</b> ExecuteNonQuery  returns rows affected; pass values as parameters, never as concatenated text.</p></div></article>
+<article class="prob" id="p3"><h3><span class="qn">P3</span>basic, ADO.NET</h3><div class="stmt"><p>Read all courses into a List&lt;Course&gt; . Description  is a nullable column.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public List&lt;Course&gt; GetAll(string connStr)
+{
+    var list = new List&lt;Course&gt;();
+    using var conn = new SqlConnection(connStr);
+    using var cmd = new SqlCommand(&quot;SELECT Id, Title, Credits, Description 
+FROM Courses&quot;, conn);
+    conn.Open();
+    using var reader = cmd.ExecuteReader();
+    int descOrd = reader.GetOrdinal(&quot;Description&quot;);
+    while (reader.Read())
+    {
+        list.Add(new Course
+{
+            Id = reader.GetInt32(0),
+            Title = reader.GetString(1),
+            Credits = reader.GetInt32(2),
+            Description = reader.IsDBNull(descOrd) ? null : 
+reader.GetString(descOrd)
+        });
+    }
+    return list;
+}</code></pre><p><b>Approach:</b> loop reader.Read() ; use GetOrdinal  and IsDBNull  to handle NULL safely.</p></div></article>
+<article class="prob" id="p4"><h3><span class="qn">P4</span>basic, ADO.NET</h3><div class="stmt"><p>Return one course by id, or null  if it does not exist.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public Course? GetById(string connStr, int id)
+{
+    using var conn = new SqlConnection(connStr);
+    using var cmd = new SqlCommand(&quot;SELECT Id, Title, Credits FROM Courses 
+WHERE Id = @Id&quot;, conn);
+    cmd.Parameters.Add(&quot;@Id&quot;, SqlDbType.Int).Value = id;
+    conn.Open();
+    using var reader = cmd.ExecuteReader();
+    return reader.Read()
+        ? new Course { Id = reader.GetInt32(0), Title = reader.GetString(1), 
+Credits = reader.GetInt32(2) }
+        : null;
+}</code></pre><p><b>Approach:</b> parameterize the id; if (reader.Read())  guards the single-row result.</p></div></article>
+<article class="prob" id="p5"><h3><span class="qn">P5</span>basic, ADO.NET</h3><div class="stmt"><p>Update a course&#x27;s title and return true  only if a row was changed.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public bool UpdateTitle(string connStr, int id, string title)
+{
+    using var conn = new SqlConnection(connStr);
+    using var cmd = new SqlCommand(&quot;UPDATE Courses SET Title = @Title WHERE 
+Id = @Id&quot;, conn);
+    cmd.Parameters.Add(&quot;@Title&quot;, SqlDbType.NVarChar, 100).Value = title;
+    cmd.Parameters.Add(&quot;@Id&quot;, SqlDbType.Int).Value = id;
+    conn.Open();
+    return cmd.ExecuteNonQuery() &gt; 0;
+}</code></pre><p><b>Approach:</b> compare ExecuteNonQuery()  to zero; this lets the controller return 404 for a missing row.</p></div></article>
+<article class="prob" id="p6"><h3><span class="qn">P6</span>basic, ADO.NET</h3><div class="stmt"><p>Delete a course by id and report whether anything was deleted.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public bool Delete(string connStr, int id)
+{
+    using var conn = new SqlConnection(connStr);
+    using var cmd = new SqlCommand(&quot;DELETE FROM Courses WHERE Id = @Id&quot;, 
+conn);
+    cmd.Parameters.Add(&quot;@Id&quot;, SqlDbType.Int).Value = id;
+    conn.Open();
+    return cmd.ExecuteNonQuery() == 1;
+}</code></pre><p><b>Approach:</b> same pattern as Q5; the row count drives the HTTP result (204/200 versus 404).</p></div></article>
+<article class="prob" id="p7"><h3><span class="qn">P7</span>basic, ADO.NET</h3><div class="stmt"><p>Write a small connection factory that reads DefaultConnection from configuration and register it for DI.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public interface IDbConnectionFactory { SqlConnection Create(); }
+public class DbConnectionFactory : IDbConnectionFactory
+{
+    private readonly string _connStr;
+    public DbConnectionFactory(IConfiguration config) =&gt;
+        _connStr = config.GetConnectionString(&quot;DefaultConnection&quot;)
+                   ?? throw new InvalidOperationException(&quot;Missing connection 
+string&quot;);
+    public SqlConnection Create() =&gt; new SqlConnection(_connStr);
+}
+// Program.cs
+builder.Services.AddSingleton&lt;IDbConnectionFactory, DbConnectionFactory&gt;();</code></pre><p><b>Approach:</b> the factory hides the configuration lookup; repositories receive it through the constructor.</p></div></article>
+<article class="prob" id="p8"><h3><span class="qn">P8</span>basic-intermediate, ADO.NET</h3><div class="stmt"><p>Rewrite Q3 so it does not block threads.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public async Task&lt;List&lt;Course&gt;&gt; GetAllAsync()
+{
+    var list = new List&lt;Course&gt;();
+    await using var conn = _factory.Create();
+    await using var cmd = new SqlCommand(&quot;SELECT Id, Title, Credits FROM 
+Courses&quot;, conn);
+    await conn.OpenAsync();
+    await using var reader = await cmd.ExecuteReaderAsync();
+    while (await reader.ReadAsync())
+        list.Add(new Course { Id = reader.GetInt32(0), Title = 
+reader.GetString(1), Credits = reader.GetInt32(2) });
+    return list;
+}</code></pre><p><b>Approach:</b> use OpenAsync , ExecuteReaderAsync  and ReadAsync  with await ; return Task&lt;List&lt;Course&gt;&gt; .</p></div></article>
+<article class="prob" id="p9"><h3><span class="qn">P9</span>intermediate, ADO.NET</h3><div class="stmt"><p>Insert a course and a related audit row so that both succeed or both fail.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>using var conn = _factory.Create();
+conn.Open();
+using var tx = conn.BeginTransaction();
+try
+{
+    using var c1 = new SqlCommand(&quot;INSERT INTO Courses (Title, Credits) 
+VALUES (@T, @C)&quot;, conn, tx);
+    c1.Parameters.AddWithValue(&quot;@T&quot;, title);
+    c1.Parameters.AddWithValue(&quot;@C&quot;, credits);
+    c1.ExecuteNonQuery();
+    using var c2 = new SqlCommand(&quot;INSERT INTO AuditLog (Action) VALUES 
+(&#x27;CourseAdded&#x27;)&quot;, conn, tx);
+    c2.ExecuteNonQuery();
+    tx.Commit();
+}
+catch
+{
+    tx.Rollback();
+    throw;
+}</code></pre><p><b>Approach:</b> begin a SqlTransaction , enlist both commands, Commit()  at the end, Rollback()  in catch .</p></div></article>
+<article class="prob" id="p10"><h3><span class="qn">P10</span>intermediate, ADO.NET</h3><div class="stmt"><p>Show the disconnected alternative: fill a DataTable  using SqlDataAdapter .</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public DataTable GetTable(string connStr)
+{
+    var table = new DataTable();
+    using var adapter = new SqlDataAdapter(&quot;SELECT Id, Title, Credits FROM 
+Courses&quot;, connStr);
+    adapter.Fill(table);
+    return table;
+}</code></pre><p><b>Approach:</b> the adapter opens and closes the connection itself; the table can be used afterwards.</p></div></article>
+<article class="prob" id="p11"><h3><span class="qn">P11</span>debugging, ADO.NET</h3><div class="stmt"><p>This code is vulnerable. Identify the flaw and fix it.</p><pre><code>var sql = &quot;SELECT * FROM Users WHERE Email = &#x27;&quot; + email + &quot;&#x27;&quot;;</code></pre></div><div class="ans"><div class="ans-label">Solution</div><pre><code>using var cmd = new SqlCommand(&quot;SELECT Id, Email, PasswordHash FROM Users 
+WHERE Email = @Email&quot;, conn);
+cmd.Parameters.Add(&quot;@Email&quot;, SqlDbType.NVarChar, 150).Value = email;</code></pre><p><b>Approach:</b> input such as &#x27; OR 1=1 --  becomes SQL. Use a parameter.</p></div></article>
+<article class="prob" id="p12"><h3><span class="qn">P12</span>basic, EF Core</h3><div class="stmt"><p>Define the Course  entity and a DbContext  that exposes it.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public class Course
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public int Credits { get; set; }
+    public string? Description { get; set; }
+}
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions&lt;AppDbContext&gt; options) : 
+base(options) { }
+    public DbSet&lt;Course&gt; Courses =&gt; Set&lt;Course&gt;();
+}</code></pre><p><b>Approach:</b> a plain class, plus a context with a DbContextOptions  constructor and a DbSet .</p></div></article>
+<article class="prob" id="p13"><h3><span class="qn">P13</span>basic-intermediate, EF Core</h3><div class="stmt"><p>Using the Fluent API, make Title  required with a maximum length of 100 and put a unique index on it.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    modelBuilder.Entity&lt;Course&gt;(e =&gt;
+    {
+        e.Property(c =&gt; c.Title).IsRequired().HasMaxLength(100);
+        e.HasIndex(c =&gt; c.Title).IsUnique();
+    });
+}</code></pre><p><b>Approach:</b> constraints are enforced by the database after migration, as well as by validation in the API.</p></div></article>
+<article class="prob" id="p14"><h3><span class="qn">P14</span>basic, EF Core</h3><div class="stmt"><p>Register AppDbContext  in Program.cs  using the DefaultConnection  string.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>builder.Services.AddDbContext&lt;AppDbContext&gt;(options =&gt;
+    
+options.UseSqlServer(builder.Configuration.GetConnectionString(&quot;DefaultConnec
+tion&quot;)));</code></pre><p><b>Approach:</b> AddDbContext  registers the context as scoped, giving one instance per request.</p></div></article>
+<article class="prob" id="p15"><h3><span class="qn">P15</span>basic, EF Core LINQ</h3><div class="stmt"><p>Return all courses with at least 3 credits, ordered by title, projected to CourseDto(Id, Title, Credits) .</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>var result = await _context.Courses
+    .Where(c =&gt; c.Credits &gt;= 3)
+    .OrderBy(c =&gt; c.Title)
+    .Select(c =&gt; new CourseDto { Id = c.Id, Title = c.Title, Credits = 
+c.Credits })
+    .ToListAsync();</code></pre><p><b>Approach:</b> the whole chain is translated to a single SQL query because execution is deferred until ToListAsync .</p></div></article>
+<article class="prob" id="p16"><h3><span class="qn">P16</span>basic, EF Core</h3><div class="stmt"><p>Return a single course by id, or null  if missing.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>var course = await _context.Courses.FirstOrDefaultAsync(c =&gt; c.Id == id);
+return course is null ? null : new CourseDto { Id = course.Id, Title = 
+course.Title, Credits = course.Credits };</code></pre></div></article>
+<article class="prob" id="p17"><h3><span class="qn">P17</span>basic, EF Core</h3><div class="stmt"><p>Add a course from a CreateCourseDto  and return a DTO that includes the generated id.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>var entity = new Course { Title = dto.Title, Credits = dto.Credits };
+_context.Courses.Add(entity);
+await _context.SaveChangesAsync();
+return new CourseDto { Id = entity.Id, Title = entity.Title, Credits = 
+entity.Credits };</code></pre><p><b>Approach:</b> Add  marks the entity; SaveChangesAsync  executes the INSERT and fills the identity value.</p></div></article>
+<article class="prob" id="p18"><h3><span class="qn">P18</span>intermediate, EF Core</h3><div class="stmt"><p>Update a course; return null  if it does not exist.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>var entity = await _context.Courses.FindAsync(id);
+if (entity is null) return null;
+entity.Title = dto.Title;
+entity.Credits = dto.Credits;
+await _context.SaveChangesAsync();
+return new CourseDto { Id = entity.Id, Title = entity.Title, Credits = 
+entity.Credits };</code></pre><p><b>Approach:</b> load a tracked entity, change allowed fields only, then save. Change tracking works out the UPDATE.</p></div></article>
+<article class="prob" id="p19"><h3><span class="qn">P19</span>basic-intermediate, EF Core</h3><div class="stmt"><p>Delete a course by id, returning false  if not found.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>var entity = await _context.Courses.FindAsync(id);
+if (entity is null) return false;
+_context.Courses.Remove(entity);
+await _context.SaveChangesAsync();
+return true;</code></pre></div></article>
+<article class="prob" id="p20"><h3><span class="qn">P20</span>intermediate, EF Core</h3><div class="stmt"><p>Check whether a title already exists, optionally ignoring one course (needed for updates).</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public Task&lt;bool&gt; TitleExistsAsync(string title, int? excludeId = null) =&gt;
+    _context.Courses.AnyAsync(c =&gt; c.Title == title &amp;&amp; (excludeId == null || 
+c.Id != excludeId));</code></pre><p><b>Approach:</b> AnyAsync  translates to EXISTS , avoiding loading rows. The excludeId prevents a course from conflicting with itself on update.</p></div></article>
+<article class="prob" id="p21"><h3><span class="qn">P21</span>intermediate, EF Core</h3><div class="stmt"><p>When should you add AsNoTracking() ? Show it on a list query.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>var list = await _context.Courses.AsNoTracking().ToListAsync();</code></pre><p><b>Approach:</b> use it for read-only results; tracking is only needed when you intend to modify and save the entities.</p></div></article>
+<article class="prob" id="p22"><h3><span class="qn">P22</span>intermediate, repository</h3><div class="stmt"><p>Define ICourseRepository  with GetAllAsync , GetByIdAsync , AddAsync , UpdateAsync , DeleteAsync , implement two methods using EF Core, and register it.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public interface ICourseRepository
+{
+    Task&lt;List&lt;Course&gt;&gt; GetAllAsync();
+    Task&lt;Course?&gt; GetByIdAsync(int id);
+Task AddAsync(Course course);
+    Task UpdateAsync(Course course);
+    Task DeleteAsync(Course course);
+}
+public class CourseRepository : ICourseRepository
+{
+    private readonly AppDbContext _context;
+    public CourseRepository(AppDbContext context) =&gt; _context = context;
+    public Task&lt;List&lt;Course&gt;&gt; GetAllAsync() =&gt; 
+_context.Courses.AsNoTracking().ToListAsync();
+    public Task&lt;Course?&gt; GetByIdAsync(int id) =&gt; 
+_context.Courses.FirstOrDefaultAsync(c =&gt; c.Id == id);
+    public async Task AddAsync(Course course)
+    {
+        await _context.Courses.AddAsync(course);
+        await _context.SaveChangesAsync();
+    }
+    // UpdateAsync: SaveChangesAsync; DeleteAsync: Remove + SaveChangesAsync
+}
+// Program.cs
+builder.Services.AddScoped&lt;ICourseRepository, CourseRepository&gt;();</code></pre><p><b>Approach:</b> the controller depends on the interface, so tests can substitute a mock.</p></div></article>
+<article class="prob" id="p23"><h3><span class="qn">P23</span>basic, DTO</h3><div class="stmt"><p>Write a CreateCourseDto  with validation rules: title required up to 100 characters, credits between 1 and 10.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public class CreateCourseDto
+{
+    [Required, StringLength(100)]
+    public string Title { get; set; } = string.Empty;
+    [Range(1, 10)]
+    public int Credits { get; set; }
+}</code></pre><p><b>Approach:</b> with [ApiController] , invalid input returns 400 automatically before your code runs.</p></div></article>
+<article class="prob" id="p24"><h3><span class="qn">P24</span>intermediate, DTO mapping</h3><div class="stmt"><p>Write mapping helpers between Course  and CourseDto  so controllers do not repeat property copying.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public static class CourseMapping
+{
+    public static CourseDto ToDto(this Course c) =&gt;
+        new() { Id = c.Id, Title = c.Title, Credits = c.Credits };
+    public static Course ToEntity(this CreateCourseDto d) =&gt;
+        new() { Title = d.Title, Credits = d.Credits };
+}</code></pre><p><b>Approach:</b> explicit mapping keeps entity internals (navigation properties, hashes) out of the API contract.</p></div></article>
+<article class="prob" id="p25"><h3><span class="qn">P25</span>basic, Database-First</h3><div class="stmt"><p>Write the Package Manager Console command that scaffolds a database LibraryDb  on server localhost  into entities in Models  and a context named LibraryDbContext  in Data , without a hard-coded connection string. Then say where custom code should go.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>Scaffold-DbContext 
+&quot;Server=localhost;Database=LibraryDb;Trusted_Connection=True;TrustServerCerti
+ficate=True;&quot; Microsoft.EntityFrameworkCore.SqlServer -OutputDir Models -
+ContextDir Data -Context LibraryDbContext -NoOnConfiguring -Force</code></pre><p><b>Approach:</b> -NoOnConfiguring  leaves the connection to dependency injection. -Force overwrites generated files, so put hand-written members in a separate partial class file.</p></div></article>
+<h2 class="sub">B.2 — Security, Middleware, Testing &amp; Frontend Services (P26–P50)</h2>
+<article class="prob" id="p26"><h3><span class="qn">P26</span>basic, Code-First</h3><div class="stmt"><p>You add an optional Description  to the Course  entity. List the steps to update the database, and say what Down()  does.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public string? Description { get; set; }   // 1. change the model
+dotnet ef migrations add AddCourseDescription --project MyApi   # 2. generate 
+Up()/Down()
+dotnet ef database update --project MyApi                       # 3. apply to 
+SQL Server</code></pre><p><b>Approach:</b> Up()  adds the column; Down()  removes it so the migration can be reverted. Review the generated migration before applying.</p></div></article>
+<article class="prob" id="p27"><h3><span class="qn">P27</span>intermediate, JWT</h3><div class="stmt"><p>Write a method that creates a signed JWT with id, name, email and role claims, a 30-minute lifetime, HMAC-SHA256, and key/issuer/audience read from configuration.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>public string CreateToken(User user, IConfiguration config)
+{
+    var claims = new[]
+    {
+        new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+        new Claim(ClaimTypes.Name, user.Name),
+        new Claim(ClaimTypes.Email, user.Email),
+        new Claim(ClaimTypes.Role, user.Role),
+        new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+    };
+    var key = new 
+SymmetricSecurityKey(Encoding.UTF8.GetBytes(config[&quot;Jwt:Key&quot;]!));
+    var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+    var token = new JwtSecurityToken(
+        issuer: config[&quot;Jwt:Issuer&quot;],
+        audience: config[&quot;Jwt:Audience&quot;],
+        claims: claims,
+        expires: DateTime.UtcNow.AddMinutes(30),
+        signingCredentials: creds);
+    return new JwtSecurityTokenHandler().WriteToken(token);
+}</code></pre><p><b>Approach:</b> ClaimTypes.Role  is what makes [Authorize(Roles = ...)]  work. The key must come from User Secrets or a vault, never from source code.</p></div></article>
+<article class="prob" id="p28"><h3><span class="qn">P28</span>intermediate, JWT validation</h3><div class="stmt"><p>Configure JWT bearer authentication in Program.cs  so the API validates issuer, audience, signature and lifetime. Show how the key is supplied locally.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =&gt;
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration[&quot;Jwt:Issuer&quot;],
+            ValidAudience = builder.Configuration[&quot;Jwt:Audience&quot;],
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration[&quot;Jwt:Key&quot;]!))
+        };
+    });
+builder.Services.AddAuthorization();
+dotnet user-secrets init
+dotnet user-secrets set &quot;Jwt:Key&quot; &quot;&lt;long-random-signing-key&gt;&quot;</code></pre></div></article>
+<article class="prob" id="p29"><h3><span class="qn">P29</span>basic, middleware order</h3><div class="stmt"><p>Write the request pipeline for an API with CORS, JWT authentication and role authorization, and explain why the order matters.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>var app = builder.Build();
+app.UseHttpsRedirection();
+app.UseCors(&quot;ReactFrontend&quot;);
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+app.Run();</code></pre><p><b>Approach:</b> CORS answers browser preflights before auth rejects them; authentication builds HttpContext.User ; authorization then checks it; endpoints run last.</p></div></article>
+<article class="prob" id="p30"><h3><span class="qn">P30</span>basic, CORS</h3><div class="stmt"><p>Allow a React app at http://localhost:5173  to call the API with any header and method.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>builder.Services.AddCors(options =&gt;
+{
+    options.AddPolicy(&quot;ReactFrontend&quot;, policy =&gt;
+        policy.WithOrigins(&quot;http://localhost:5173&quot;)
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});</code></pre><p><b>Approach:</b> list exact origins rather than allowing every origin; if the frontend port changes, update the policy too.</p></div></article>
+<article class="prob" id="p31"><h3><span class="qn">P31</span>basic, authorization</h3><div class="stmt"><p>Secure a controller so that everyone logged in can read, but only Teachers can create, update and delete.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>[ApiController]
+[Route(&quot;api/[controller]&quot;)]
+[Authorize]
+public class CoursesController : ControllerBase
+{
+    [HttpGet]
+    [Authorize(Roles = &quot;Student,Teacher&quot;)]
+    public async Task&lt;IActionResult&gt; GetAll() { /* ... */ }
+    [HttpPost]
+    [Authorize(Roles = &quot;Teacher&quot;)]
+    public async Task&lt;IActionResult&gt; Create(CreateCourseDto dto) { /* ... */ 
+}
+    [HttpPut(&quot;{id}&quot;)]
+    [Authorize(Roles = &quot;Teacher&quot;)]
+    public async Task&lt;IActionResult&gt; Update(int id, UpdateCourseDto dto) { /* 
+... */ }
+    [HttpDelete(&quot;{id}&quot;)]
+    [Authorize(Roles = &quot;Teacher&quot;)]
+    public async Task&lt;IActionResult&gt; Delete(int id) { /* ... */ }
+}</code></pre><p><b>Approach:</b> the class-level [Authorize]  is the default; method-level role lists tighten it. A Student calling POST gets 403, no token gets 401.</p></div></article>
+<article class="prob" id="p32"><h3><span class="qn">P32</span>intermediate, claims</h3><div class="stmt"><p>Inside an action, read the current user&#x27;s id and role, and check whether they are a Teacher.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+var role = User.FindFirst(ClaimTypes.Role)?.Value;
+bool isTeacher = User.IsInRole(&quot;Teacher&quot;);</code></pre><p><b>Approach:</b> User  is the ClaimsPrincipal  built by the JWT middleware. Never trust a role or id sent in the request body.</p></div></article>
+<article class="prob" id="p33"><h3><span class="qn">P33</span>intermediate, hashing</h3><div class="stmt"><p>Hash and verify passwords with ASP.NET Core&#x27;s PasswordHasher&lt;User&gt; .</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>var hasher = new PasswordHasher&lt;User&gt;();
+user.PasswordHash = hasher.HashPassword(user, plainPassword);
+var result = hasher.VerifyHashedPassword(user, user.PasswordHash, attempt);
+bool ok = result == PasswordVerificationResult.Success
+       || result == PasswordVerificationResult.SuccessRehashNeeded;</code></pre><p><b>Approach:</b> the hash includes its own salt and parameters. Store only the hash, and verify by passing the stored hash to the verifier.</p></div></article>
+<article class="prob" id="p34"><h3><span class="qn">P34</span>basic, hashing</h3><div class="stmt"><p>Do the same with BCrypt.Net-Next.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>string hash = BCrypt.Net.BCrypt.HashPassword(plainPassword);
+bool valid = BCrypt.Net.BCrypt.Verify(submittedPassword, hash);</code></pre><p><b>Approach:</b> BCrypt is slow and salted by design, which resists brute-force attacks. Hashing is not encryption: the original cannot be recovered.</p></div></article>
+<article class="prob" id="p35"><h3><span class="qn">P35</span>intermediate, login</h3><div class="stmt"><p>Write a login action that returns 401 for any bad credentials and a token otherwise, without revealing whether the email exists.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>[HttpPost(&quot;login&quot;)]
+public async Task&lt;IActionResult&gt; Login(LoginDto dto)
+{
+    var user = await 
+_users.GetByEmailAsync(dto.Email.Trim().ToLowerInvariant());
+    if (user is null || !BCrypt.Net.BCrypt.Verify(dto.Password, 
+user.PasswordHash))
+        return Unauthorized(new { message = &quot;Invalid email or password&quot; });
+    var token = _jwt.CreateToken(user);
+    return Ok(new AuthResponseDto { Token = token, Name = user.Name, Role = 
+user.Role });
+}</code></pre><p><b>Approach:</b> one generic message for both failure cases avoids user enumeration.</p></div></article>
+<article class="prob" id="p36"><h3><span class="qn">P36</span>intermediate, registration</h3><div class="stmt"><p>Write a registration action that returns 409 for a duplicate email, hashes the password and never returns the hash.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>[HttpPost(&quot;register&quot;)]
+public async Task&lt;IActionResult&gt; Register(RegisterDto dto)
+{
+    var email = dto.Email.Trim().ToLowerInvariant();
+    if (await _users.EmailExistsAsync(email))
+        return Conflict(new { message = &quot;Email already registered&quot; });
+    var user = new User
+    {
+        Name = dto.Name,
+        Email = email,
+        Role = dto.Designation,
+        PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password)
+    };
+    await _users.AddAsync(user);
+    return StatusCode(StatusCodes.Status201Created, new { message = 
+&quot;Registered&quot; });
+}</code></pre><p><b>Approach:</b> the UNIQUE index remains the final guard against a race between two requests. A teacher role must be controlled server-side, for example with a code validated on the server, not by trusting the client.</p></div></article>
+<article class="prob" id="p37"><h3><span class="qn">P37</span>basic, Moq</h3><div class="stmt"><p>Write a unit test that proves GetById  returns NotFound when the repository returns null .</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>[Fact]
+public async Task GetById_MissingCourse_ReturnsNotFound()
+{
+    var mock = new Mock&lt;ICourseRepository&gt;();
+    mock.Setup(r =&gt; r.GetByIdAsync(99)).ReturnsAsync((Course?)null);
+    var controller = new CoursesController(mock.Object);
+    var result = await controller.GetById(99);
+    Assert.IsType&lt;NotFoundResult&gt;(result);
+}</code></pre><p><b>Approach:</b> Arrange (mock), Act (call the action), Assert (result type). Use NotFoundObjectResult  if the action returns a message.</p></div></article>
+<article class="prob" id="p38"><h3><span class="qn">P38</span>intermediate, Moq</h3><div class="stmt"><p>Test that a valid create returns 201 ( CreatedAtAction ) and that the repository is called exactly once.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>[Fact]
+public async Task Create_ValidDto_ReturnsCreatedAtAction()
+{
+    var mock = new Mock&lt;ICourseRepository&gt;();
+    mock.Setup(r =&gt; r.AddAsync(It.IsAny&lt;Course&gt;
+())).Returns(Task.CompletedTask);
+    var controller = new CoursesController(mock.Object);
+    var result = await controller.Create(new CreateCourseDto { Title = 
+&quot;Maths&quot;, Credits = 3 });
+    var created = Assert.IsType&lt;CreatedAtActionResult&gt;(result);
+    Assert.Equal(nameof(CoursesController.GetById), created.ActionName);
+    mock.Verify(r =&gt; r.AddAsync(It.IsAny&lt;Course&gt;()), Times.Once);
+}</code></pre></div></article>
+<article class="prob" id="p39"><h3><span class="qn">P39</span>intermediate, exception path</h3><div class="stmt"><p>Test that the controller returns HTTP 500 when the repository throws.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>[Fact]
+public async Task GetAll_RepositoryThrows_Returns500()
+{
+    var mock = new Mock&lt;ICourseRepository&gt;();
+    mock.Setup(r =&gt; r.GetAllAsync()).ThrowsAsync(new Exception(&quot;db down&quot;));
+    var controller = new CoursesController(mock.Object);
+    var result = await controller.GetAll();
+    var obj = Assert.IsType&lt;ObjectResult&gt;(result);
+    Assert.Equal(500, obj.StatusCode);
+}</code></pre><p><b>Approach:</b> this assumes the action catches exceptions and returns StatusCode(500, ...) . If you use global exception middleware instead, test that middleware separately.</p></div></article>
+<article class="prob" id="p40"><h3><span class="qn">P40</span>intermediate, EF InMemory</h3><div class="stmt"><p>Test a service&#x27;s CreateAsync  using the EF Core InMemory provider, and name one thing this test cannot prove.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>[Fact]
+public async Task CreateAsync_PersistsCourse()
+{
+    var options = new DbContextOptionsBuilder&lt;AppDbContext&gt;()
+        .UseInMemoryDatabase(Guid.NewGuid().ToString())   // isolated per 
+test
+        .Options;
+    await using var ctx = new AppDbContext(options);
+    var service = new CourseService(ctx);
+    await service.CreateAsync(new CreateCourseDto { Title = &quot;Physics&quot;, 
+Credits = 4 });
+    Assert.Equal(1, await ctx.Courses.CountAsync());
+}</code></pre><p><b>Approach:</b> it cannot prove SQL translation, unique indexes, CHECK constraints or collation behavior. Those need a SQL Server integration test.</p></div></article>
+<article class="prob" id="p41"><h3><span class="qn">P41</span>intermediate, xUnit Theory</h3><div class="stmt"><p>Verify that several invalid ids all produce BadRequest .</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>[Theory]
+[InlineData(0)]
+[InlineData(-1)]
+[InlineData(-100)]
+public async Task GetById_NonPositiveId_ReturnsBadRequest(int id)
+{
+    var controller = new CoursesController(Mock.Of&lt;ICourseRepository&gt;());
+    var result = await controller.GetById(id);
+    Assert.IsType&lt;BadRequestObjectResult&gt;(result);
+}</code></pre><p><b>Approach:</b> Theory  runs one test body for many inputs. This assumes the action validates id &lt;= 0 .</p></div></article>
+<article class="prob" id="p42"><h3><span class="qn">P42</span>intermediate, React/Axios</h3><div class="stmt"><p>Create a shared Axios instance whose base URL comes from VITE_API_BASE_URL  and whose interceptor adds the Bearer token held in memory.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>import axios from &#x27;axios&#x27;;
+let accessToken = null;
+export const setAccessToken = (t) =&gt; { accessToken = t; };
+export const clearAccessToken = () =&gt; { accessToken = null; };
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL,
+  headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; },
+});
+api.interceptors.request.use((config) =&gt; {
+  if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
+  return config;
+});
+export default api;</code></pre></div></article>
+<article class="prob" id="p43"><h3><span class="qn">P43</span>basic, React service</h3><div class="stmt"><p>Write a courseService  module with one function per CRUD endpoint.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>import api from &#x27;./api&#x27;;
+export const getCourses = () =&gt; api.get(&#x27;/courses&#x27;);
+export const getCourse = (id) =&gt; api.get(`/courses/${id}`);
+export const createCourse = (dto) =&gt; api.post(&#x27;/courses&#x27;, dto);
+export const updateCourse = (id, dto) =&gt; api.put(`/courses/${id}`, dto);
+export const deleteCourse = (id) =&gt; api.delete(`/courses/${id}`);</code></pre><p><b>Approach:</b> components call these functions rather than repeating URLs or headers.</p></div></article>
+<article class="prob" id="p44"><h3><span class="qn">P44</span>intermediate, React context</h3><div class="stmt"><p>Write an AuthProvider  that logs in, stores the token for Axios, keeps the user and role in state, and supports logout.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const login = async (email, password) =&gt; {
+    const { data } = await authService.login(email, password);
+    setAccessToken(data.token);
+    setUser({ name: data.name, role: data.role });
+    return data.role;            // caller can navigate by role
+  };
+  const logout = () =&gt; {
+    clearAccessToken();
+    setUser(null);
+  };
+  return (
+    &lt;AuthContext.Provider value={{ user, login, logout }}&gt;
+      {children}
+    &lt;/AuthContext.Provider&gt;
+  );
+}</code></pre></div></article>
+<article class="prob" id="p45"><h3><span class="qn">P45</span>intermediate, React routing</h3><div class="stmt"><p>Write a ProtectedRoute  that sends anonymous users to /login  and users with the wrong role to /unauthorized . State what it does not secure.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>export default function ProtectedRoute({ allowedRoles, children }) {
+  const { user } = useAuth();
+  if (!user) return &lt;Navigate to=&quot;/login&quot; replace /&gt;;
+  if (!allowedRoles.includes(user.role)) return &lt;Navigate to=&quot;/unauthorized&quot; 
+replace /&gt;;
+  return children;
+}</code></pre><p><b>Approach:</b> this is navigation convenience only. The API must still enforce roles, because a caller can skip the UI.</p></div></article>
+<article class="prob" id="p46"><h3><span class="qn">P46</span>intermediate, Jest + RTL</h3><div class="stmt"><p>Test that a read-only dashboard lists items but renders no Add, Edit or Delete buttons.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>jest.mock(&#x27;../services/courseService&#x27;);
+test(&#x27;read-only view shows records without edit controls&#x27;, async () =&gt; {
+  getCourses.mockResolvedValue({ data: [{ id: 1, title: &#x27;Maths&#x27;, credits: 3 
+}] });
+  render(&lt;ReadOnlyCourseDashboard /&gt;);
+  expect(await screen.findByText(&#x27;Maths&#x27;)).toBeInTheDocument();
+  expect(screen.queryByRole(&#x27;button&#x27;, { name: /add|edit|delete/i 
+})).not.toBeInTheDocument();
+});</code></pre><p><b>Approach:</b> findBy  waits for async rendering; queryBy  returns null  when the element is absent, which suits &quot;must not exist&quot; assertions.</p></div></article>
+<article class="prob" id="p47"><h3><span class="qn">P47</span>basic, AngularJS</h3><div class="stmt"><p>Write an AngularJS service with getAll , add , update , remove ,</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>using a constant for the API base URL.
+angular.module(&#x27;app&#x27;, [])
+  .constant(&#x27;API_BASE_URL&#x27;, &#x27;http://localhost:5000/api&#x27;)
+  .factory(&#x27;courseService&#x27;, [&#x27;$http&#x27;, &#x27;API_BASE_URL&#x27;, function ($http, API) {
+    return {
+      getAll: function () { return $http.get(API + &#x27;/course&#x27;); },
+      add:    function (c) { return $http.post(API + &#x27;/course&#x27;, c); },
+      update: function (id, c) { return $http.put(API + &#x27;/course/&#x27; + id, c); 
+},
+      remove: function (id) { return $http.delete(API + &#x27;/course/&#x27; + id); }
+    };
+  }]);</code></pre></div></article>
+<article class="prob" id="p48"><h3><span class="qn">P48</span>intermediate, AngularJS interceptor</h3><div class="stmt"><p>Add an HTTP interceptor that attaches Authorization: Bearer &lt;jwtToken&gt;  from localStorage.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>angular.module(&#x27;app&#x27;)
+  .factory(&#x27;authInterceptor&#x27;, function () {
+    return {
+      request: function (config) {
+        var token = localStorage.getItem(&#x27;jwtToken&#x27;);
+        if (token) { config.headers.Authorization = &#x27;Bearer &#x27; + token; }
+        return config;
+      }
+    };
+  })
+  .config([&#x27;$httpProvider&#x27;, function ($httpProvider) {
+    $httpProvider.interceptors.push(&#x27;authInterceptor&#x27;);
+  }]);</code></pre><p><b>Approach:</b> logout must remove the token. localStorage persists across restarts, so weigh that against the threat model.</p></div></article>
+<article class="prob" id="p49"><h3><span class="qn">P49</span>intermediate, Jasmine</h3><div class="stmt"><p>Test courseService.getAll  for a success response and for a 500, without a running API.</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>describe(&#x27;courseService&#x27;, function () {
+  var courseService, $httpBackend;
+  beforeEach(module(&#x27;app&#x27;));
+  beforeEach(inject(function (_courseService_, _$httpBackend_) {
+    courseService = _courseService_;
+    $httpBackend = _$httpBackend_;
+  }));
+afterEach(function () {
+    $httpBackend.verifyNoOutstandingExpectation();
+    $httpBackend.verifyNoOutstandingRequest();
+  });
+  it(&#x27;returns courses on 200&#x27;, function () {
+    var data;
+    $httpBackend.expectGET(&#x27;http://localhost:5000/api/course&#x27;).respond(200, 
+[{ id: 1 }]);
+    courseService.getAll().then(function (r) { data = r.data; });
+    $httpBackend.flush();
+    expect(data.length).toBe(1);
+  });
+  it(&#x27;rejects on 500&#x27;, function () {
+    var status;
+    $httpBackend.expectGET(&#x27;http://localhost:5000/api/course&#x27;).respond(500, 
+{});
+    courseService.getAll().catch(function (e) { status = e.status; });
+    $httpBackend.flush();
+    expect(status).toBe(500);
+  });
+});</code></pre></div></article>
+<article class="prob" id="p50"><h3><span class="qn">P50</span>intermediate, Selenium</h3><div class="stmt"><p>After submitting a login form, wait until the browser reaches the dashboard and at least one table row is visible, without using Thread.Sleep .</p></div><div class="ans"><div class="ans-label">Solution</div><pre><code>var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+driver.FindElement(By.Id(&quot;email&quot;)).SendKeys(Environment.GetEnvironmentVariabl
+e(&quot;TEACHER_TEST_EMAIL&quot;));
+driver.FindElement(By.Id(&quot;password&quot;)).SendKeys(Environment.GetEnvironmentVari
+able(&quot;TEACHER_TEST_PASSWORD&quot;));
+driver.FindElement(By.CssSelector(&quot;button[type=&#x27;submit&#x27;]&quot;)).Click();
+wait.Until(d =&gt; d.Url.Contains(&quot;/dashboard&quot;));
+wait.Until(d =&gt; d.FindElements(By.CssSelector(&quot;table tbody tr&quot;)).Count &gt; 0);</code></pre><p><b>Approach:</b> wait for conditions that really exist, read credentials from environment variables rather than source files, and when a wait times out, inspect the URL, page text, console and API response.</p></div></article>
+      </section>
+
+      <section id="C">
+        <h2 class="sec">Section C — Descriptive Questions</h2>
+        <p class="sec-note">
+          Q1–Q15 are short answers (~5 marks, 4–6 lines). Q16–Q30 are long
+          answers (~10 marks, structured with trade-offs).
+        </p>
+        <h2 class="sub">C.1 — Short Answers (D1–D15 · ~5 Marks Each)</h2>
+<article class="desc" id="d1"><h3><span class="qn">D1</span>Define ADO.NET and name the core classes used in the ADO.NET version of the project. <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>ADO.NET is .NET&#x27;s low-level data-access library. SqlConnection opens a session with SQL Server, SqlCommand runs parameterized SQL, and SqlDataReader streams rows forward-only. SqlDataAdapter and DataTable provide a disconnected alternative. The ADO.NET version used no ORM, so the repository writes the SQL and maps rows to objects by hand.</p></div></article>
+<article class="desc" id="d2"><h3><span class="qn">D2</span>What is a DbContext, and how is it different from a DbSet? <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>A DbContext is the EF Core session and unit of work. It holds the connection options, tracks changes, translates LINQ to SQL and saves changes. A DbSet&lt;T&gt; is the entry point to one entity type and is queryable. Add, Remove and LINQ queries are called on the DbSet, while SaveChangesAsync is called on the context.</p></div></article>
+<article class="desc" id="d3"><h3><span class="qn">D3</span>Explain Database-First versus Code-First in two or three sentences each. <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>Database-First begins with an existing SQL schema, and Scaffold- DbContext generates entities and a DbContext from it, so the database is the source of truth. Code-First begins with C# entities and a DbContext; migrations generate and evolve the schema, so the model is the source of truth. Choose Database-First for legacy or DBA-owned databases and Code-First for new applications.</p></div></article>
+<article class="desc" id="d4"><h3><span class="qn">D4</span>What does Scaffold-DbContext generate, and what do -NoOnConfiguring and - Force do? <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>It reads tables, columns, keys and relationships, and generates entity classes, a DbContext and fluent mapping in OnModelCreating . -NoOnConfiguring stops it embedding a connection string in the context, so configuration comes from dependency injection and secrets. -Force overwrites existing generated files, so custom code must be kept in separate partial classes.</p></div></article>
+<article class="desc" id="d5"><h3><span class="qn">D5</span>What is a migration? Describe Up() , Down() , the model snapshot and __EFMigrationsHistory . <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>A migration is a versioned description of a schema change. Up() applies it and Down() reverses it. The model snapshot records the current model so EF can compute the next difference. __EFMigrationsHistory is a table in the database listing which migrations have been applied, so database update runs only new ones.</p></div></article>
+<article class="desc" id="d6"><h3><span class="qn">D6</span>Why do the projects use DTOs? <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>A DTO defines the public API contract separately from persistence. It prevents leaking fields like PasswordHash or navigation properties, avoids circular serialization, allows different shapes for create, update and read, and carries validation attributes such as [Required] and [StringLength] . The cost is mapping code between DTOs and entities.</p></div></article>
+<article class="desc" id="d7"><h3><span class="qn">D7</span>Differentiate authentication and authorization, and 401 versus 403. <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>Authentication establishes who the caller is, here by checking a password and a JWT. Authorization decides what that identity may do, here by role. A missing, expired or invalid token yields 401. A valid identity without the required role (for example a Student calling POST) yields 403.</p></div></article>
+<article class="desc" id="d8"><h3><span class="qn">D8</span>What does a JWT contain and what does the API validate? <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>A JWT has a header, a payload of claims (user id, name, email, role, expiry, token id) and a signature. The API checks the signature using the secret key, then the issuer, audience and lifetime. The payload is encoded, not encrypted, so it must not contain secrets.</p></div></article>
+<article class="desc" id="d9"><h3><span class="qn">D9</span>Why hash passwords instead of encrypting them? <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>Encryption is reversible by anyone holding the key, so a key leak exposes every password. A password hash is one-way: the system verifies a login by hashing the attempt and comparing, and the original is never stored. Algorithms such as BCrypt or ASP.NET Core&#x27;s PasswordHasher add salt and cost so brute-force attacks are slow.</p></div></article>
+<article class="desc" id="d10"><h3><span class="qn">D10</span>What is CORS and does it protect the API? <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>CORS is a browser mechanism that lets a server say which other origins (scheme, host, port) may call it from JavaScript. The React app on port 5173 calling an API on a different port needs a policy. It does not authenticate anyone and does not stop non- browser clients like curl, so JWT validation and role checks are still required.</p></div></article>
+<article class="desc" id="d11"><h3><span class="qn">D11</span>State the middleware order used in these APIs and one failure from getting it wrong. <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>HTTPS redirection, CORS, authentication, authorization, then endpoint mapping. If authorization runs before authentication, no user has been established and protected endpoints reject valid tokens. If CORS comes after auth, preflight requests may be rejected without CORS headers and the browser reports a CORS error.</p></div></article>
+<article class="desc" id="d12"><h3><span class="qn">D12</span>What is dependency injection, and which lifetime suits a DbContext and why? <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>Dependency injection lets the framework construct and supply dependencies, so classes depend on interfaces and tests can substitute mocks. A DbContext is registered scoped: one instance per HTTP request, disposed at the end. Injecting a scoped context into a singleton creates a captive dependency that lives too long and is not thread-safe.</p></div></article>
+<article class="desc" id="d13"><h3><span class="qn">D13</span>Why should frontend role checks not be treated as security? <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>Hiding Add/Edit/Delete buttons is a usability feature. Anyone can call the API with another client or a modified page. The API&#x27;s [Authorize(Roles = ...)] attributes are the real enforcement point, which the projects verified by showing a Student token receives 403 on POST.</p></div></article>
+<article class="desc" id="d14"><h3><span class="qn">D14</span>What is the purpose of an Axios (or AngularJS) HTTP interceptor? <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>An interceptor runs for every request and response. Here it attaches the Authorization: Bearer &lt;token&gt; header, so individual service functions do not repeat it. It centralizes cross-cutting behavior such as token handling and, if added, global handling of 401 responses.</p></div></article>
+<article class="desc" id="d15"><h3><span class="qn">D15</span>What is the difference between unit, component and end-to-end tests in these projects? <span class="badge">Short</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>Unit tests (xUnit + Moq) check one class, such as a controller, with mocked dependencies and no database. Component tests (Jest + React Testing Library, or Jasmine + $httpBackend ) check UI behavior with simulated API responses. End-to-end tests (Selenium) drive a real browser against the running frontend, API and database. They get slower and more realistic in that order.</p></div></article>
+<h2 class="sub">C.2 — Long Answers (D16–D30 · ~10 Marks Each)</h2>
+<article class="desc" id="d16"><h3><span class="qn">D16</span>Compare ADO.NET and EF Core for this application. When would you choose each? <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>ADO.NET: full control of SQL, minimal abstraction, very predictable queries, easy to use stored procedures. Cost: more boilerplate (connections, commands, readers, manual mapping), no change tracking, no migrations, easier to make mistakes such as undisposed connections or concatenated SQL. EF Core: LINQ queries checked at compile time, change tracking, relationships through navigation properties, migrations (Code-First) or scaffolding (Database- First), faster development. Cost: SQL is generated for you, so inefficient queries can hide, and there is a learning curve around tracking and lifetimes. Choice: use ADO.NET when you need tight SQL control or the assignment forbids an ORM. Use EF Core for CRUD-heavy applications where development speed and maintainability matter, falling back to raw SQL for hot paths.</p></div></article>
+<article class="desc" id="d17"><h3><span class="qn">D17</span>Compare Database-First and Code-First in detail, including how schema changes are handled. <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>Starting point and truth: Database-First starts from SQL tables, and the database remains the source of truth. Code-First starts from C# classes, and migrations make the code the source of truth. Schema change in Database-First: back up or script, alter the table in SQL Server, re- scaffold, review the generated diff, update DTOs, services and UI, then run regression tests. Manual edits to generated files are lost, so use partial classes. Schema change in Code-First: edit the entity, migrations add , review the migration, database update . The change is versioned in source control and repeatable on every machine. Fit: Database-First suits legacy databases and DBA-owned schemas; Code-First suits new projects where developers own the schema.</p></div></article>
+<article class="desc" id="d18"><h3><span class="qn">D18</span>Discuss the repository pattern over EF Core: benefits, costs and alternatives. <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>The project introduced IStudentRepository after early tests coupled the controller to DbContext and needed the InMemory provider. The interface lets controller tests use Moq, isolates query details in one place and supports swapping implementations. The cost is extra interfaces and pass-through methods, and a thin repository over DbContext can add little because DbContext is already a unit of work with repository-like behavior. Alternatives are using DbContext directly in a service layer (as the Database-First project did with IStudentService ) and testing with InMemory or a real test database. Use a repository where isolation and mockability justify the indirection; avoid it for trivial CRUD in small applications.</p></div></article>
+<article class="desc" id="d19"><h3><span class="qn">D19</span>Explain the layered architecture and trace an &quot;add record&quot; request from the browser to the database and back. <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>The React or AngularJS UI collects the form and calls a service function. The HTTP client sends JSON with the Bearer token. CORS and JWT middleware validate the request, and the role attribute allows Teacher only. The controller validates the DTO and calls the repository or service. That layer maps the DTO to an entity, calls Add and SaveChangesAsync (or runs an ADO.NET INSERT), and SQL Server stores the row and generates the identity. The result maps back to a DTO, the controller returns 201 with CreatedAtAction , and the UI refreshes its list. Each layer has one reason to change: UI presentation, HTTP concerns, data access, storage.</p></div></article>
+<article class="desc" id="d20"><h3><span class="qn">D20</span>Describe the full JWT lifecycle in the project: issuing, storing, sending, validating and expiring. <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>Issue: after the password is verified, the API creates claims (id, name, email, role, jti), signs them with HMAC-SHA256 and a secret key, and sets expiry (30 minutes in one project, one hour in another). Store: AngularJS version in localStorage; React versions in a JavaScript variable, lost on refresh. Send: an interceptor adds Authorization: Bearer &lt;token&gt; . Validate: middleware checks signature, issuer, audience and lifetime, then builds the ClaimsPrincipal . Expire: after expiry the API returns 401 and the user must log in again. Improvements: refresh tokens, shorter lifetimes and an httpOnly cookie strategy, chosen after a threat-model review.</p></div></article>
+<article class="desc" id="d21"><h3><span class="qn">D21</span>Compare token storage options (localStorage, in-memory, httpOnly cookie) and their security trade-offs. <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>localStorage: persists across restarts and is easy to use, but any injected script (XSS) can read it. In-memory variable: nothing persists, so a stolen disk or storage dump does not reveal it, but the user logs in again on refresh and XSS running in the page can still make authenticated calls. httpOnly cookie: not readable by JavaScript, which resists token theft by XSS, but needs CSRF protection and careful CORS and cookie settings. Conclusion: none removes XSS risk by itself. Combine content-security controls, short lifetimes and a refresh-token design appropriate to the threat model.</p></div></article>
+<article class="desc" id="d22"><h3><span class="qn">D22</span>How should secrets (JWT key, connection strings, passwords, registration codes) be managed from development to production? <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>In development, use .NET User Secrets ( dotnet user-secrets set ) so values live outside the repository, and exclude secrets.json , .env files and test credentials with .gitignore . Read test credentials from environment variables. Never put secrets in VITE_ variables, since those ship to the browser. In production, use a managed secret store or protected environment variables, least-privilege database accounts and HTTPS. If a secret is ever committed, deleting it in a later commit is not enough: rotate it, and consider cleaning history. A token pasted into chat or logs should be treated as exposed.</p></div></article>
+<article class="desc" id="d23"><h3><span class="qn">D23</span>Explain SQL injection and the layers of defense used or recommended. <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>SQL injection happens when user input becomes part of SQL text, for example &#x27; OR 1=1 -- appended to a concatenated query. Defenses: parameterized SqlCommand in ADO.NET, which keeps values separate from SQL; EF Core LINQ, which parameterizes automatically (take care with raw SQL strings); input validation with DTO attributes; least-privilege database accounts; and not exposing raw database errors. Parameters are the primary control, and the others are defense in depth.</p></div></article>
+<article class="desc" id="d24"><h3><span class="qn">D24</span>Describe the validation layers in the application and why all are needed. <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>The UI validates for fast feedback but can be bypassed. The API validates DTOs with attributes ( [Required] , [StringLength] , [EmailAddress] , [Range] ) and returns 400 for bad input. The service enforces business rules such as duplicate email (409). The database enforces integrity with NOT NULL, UNIQUE, CHECK and foreign keys, even for data inserted outside the API or when two requests race. Each layer protects against a different failure, and none replaces the layer below it.</p></div></article>
+<article class="desc" id="d25"><h3><span class="qn">D25</span>Design the HTTP status code contract for a CRUD API and explain each choice. <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>GET list/one: 200; 404 when the id does not exist; 400 for an invalid id. POST: 201 via CreatedAtAction with a Location header; 400 for invalid model state; 409 for a duplicate email. PUT/DELETE: 204 (or 200 with a message) on success; 404 if missing. Security: 401 for missing, invalid or expired tokens and failed login; 403 for authenticated users lacking a role. Faults: 500 for unexpected exceptions, with a safe message and server-side logging. Consistent codes let the frontend react predictably and make tests easy to write.</p></div></article>
+<article class="desc" id="d26"><h3><span class="qn">D26</span>Propose a complete testing strategy for the application, including what each layer cannot prove. <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>Controller unit tests (xUnit + Moq): valid, invalid, not-found and exception paths, with no database. They cannot prove real SQL behavior. Service tests (EF InMemory): exercise create, update and delete logic. They do not enforce relational constraints or SQL translation. SQL Server integration tests: a dedicated test database to verify constraints, translation and transactions. Frontend component tests (Jest/RTL or Jasmine with $httpBackend ): role-based UI and API-failure handling with mocked HTTP. Selenium end-to-end tests: real login, registration and CRUD flows. They are slower and more fragile, so keep them few. A passing build is not evidence that tests pass, and automated and manual results should be reported separately.</p></div></article>
+<article class="desc" id="d27"><h3><span class="qn">D27</span>Explain the middleware pipeline and how request handling differs for a preflight request versus a normal authorized request. <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>Middleware components form an ordered chain, each able to act before and after the next. A browser first sends an OPTIONS preflight for cross-origin calls that use custom headers such as Authorization. It carries no token, so the CORS middleware must answer it before authentication and authorization can reject it. The real request then passes CORS (headers added), authentication (token validated, user built), authorization (role checked) and finally the controller endpoint. Placing HTTPS redirection first and CORS before auth reflects this flow. During local HTTP-only testing the project disabled HTTPS redirection, which is a development choice, not a production recommendation.</p></div></article>
+<article class="desc" id="d28"><h3><span class="qn">D28</span>Describe a systematic approach to troubleshooting, using errors from the three projects as examples. <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>Reproduce, read the exact error, identify the layer, change one thing, retest. Examples: SqlClient 8.0.0 runtime error fixed by downgrading to 7.1.1 (package/runtime compatibility); npm.ps1 blocked by the execution policy, solved with npm.cmd ; AngularJS toggle failing because ng-if creates a child scope, fixed with $parent ; browser CORS errors fixed by allowing the exact frontend origin and placing UseCors early; Selenium timeouts debugged by checking the failing line, URL, page text, console and API response; Git .vs permission denied fixed by closing Visual Studio and ignoring .vs/ . In each case the cause was in a specific layer, not &quot;the application&quot; in general.</p></div></article>
+<article class="desc" id="d29"><h3><span class="qn">D29</span>What Git and repository practices should be applied to this project, and how is a .gitignore merge conflict resolved? <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>Commit small, review git status and git diff --cached before each commit, and use a root .gitignore for .vs/ , bin/ , obj/ , node_modules/ , dist/ , .env , secrets.json , test results and test-credential files. Line-ending warnings (LF to CRLF) are informational on Windows. When a local .gitignore and the remote&#x27;s initial one were both added, git pull --allow-unrelated-histories reported &quot;both added&quot;. Resolve it by editing the file to contain the combined rules, then git add .gitignore , git commit , and git push -u origin main , and confirm with git status and the GitHub page. Never commit secrets; if one is committed, rotate it.</p></div></article>
+<article class="desc" id="d30"><h3><span class="qn">D30</span>The teacher-registration code in one project is frontend-only. Critique this and propose a production-ready design, plus three further improvements to the system. <span class="badge">Long</span></h3><div class="ans"><div class="ans-label">Model Answer</div><p>A frontend-only code is not a control, because a caller can POST Designation = Teacher straight to the registration API. A production design validates server-side: an administrator approval flow, invitation tokens, or a server-validated code kept in secrets (as the Code-First project did), with the role assigned only by the server. Further improvements: Pagination and filtering instead of returning every student row. Centralized exception handling with consistent error bodies and structured logging. An audit trail of which teacher created, changed or deleted each record, plus SQL Server integration tests, a refresh-token strategy, HTTPS everywhere and least- privilege database credentials. Each improvement addresses a specific risk (abuse, scale, operations, accountability) and can be justified on that basis.</p></div></article>
+      </section>
+
+      <footer>
+        Source: Student–Teacher Management System: Exam Questionnaire ·
+        Gopikrishnan
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var qs = [].slice.call(document.querySelectorAll("article.q"));
+        var nAns = document.getElementById("nAns"),
+          nOk = document.getElementById("nOk");
+
+        function tally() {
+          var a = 0,
+            c = 0;
+          qs.forEach(function (q) {
+            if (q.dataset.done) {
+              a++;
+              if (q.dataset.right === "1") c++;
+            }
+          });
+          nAns.textContent = a;
+          nOk.textContent = c;
+        }
+
+        function revealAnswer(q, visible) {
+          if (q.dataset.done) return;
+          var fb = q.querySelector(".fb");
+          var showBtn = q.querySelector("button.show-answer");
+          var verdict = q.querySelector(".verdict");
+          if (visible) {
+            q.querySelectorAll("button.opt").forEach(function (b) {
+              if (b.dataset.k === q.dataset.ans) b.classList.add("correct");
+            });
+            verdict.className = "verdict ok";
+            verdict.textContent = "Correct answer: " + q.dataset.ans;
+            fb.hidden = false;
+            showBtn.textContent = "Hide Answer";
+          } else {
+            fb.hidden = true;
+            showBtn.textContent = "Show Answer";
+            verdict.textContent = "";
+            verdict.className = "verdict";
+            q.querySelectorAll("button.opt").forEach(function (b) {
+              b.classList.remove("correct");
+            });
+          }
+        }
+
+        qs.forEach(function (q) {
+          var showBtn = document.createElement("button");
+          showBtn.type = "button";
+          showBtn.className = "show-answer";
+          showBtn.textContent = "Show Answer";
+          q.querySelector("ul.opts").insertAdjacentElement("afterend", showBtn);
+
+          showBtn.addEventListener("click", function () {
+            if (q.dataset.done) return;
+            revealAnswer(q, q.querySelector(".fb").hidden);
+            updateShowAllButton();
+          });
+
+          q.addEventListener("click", function (e) {
+            var btn = e.target.closest("button.opt");
+            if (!btn || q.dataset.done) return;
+            var pick = btn.dataset.k,
+              right = q.dataset.ans;
+            q.dataset.done = "1";
+            q.dataset.right = pick === right ? "1" : "0";
+            var opts = [].slice.call(q.querySelectorAll("button.opt"));
+            opts.forEach(function (b) {
+              b.disabled = true;
+              if (b.dataset.k === right) b.classList.add("correct");
+            });
+            var v = q.querySelector(".verdict");
+            if (pick === right) {
+              v.className = "verdict ok";
+              v.textContent = "✓ Correct";
+            } else {
+              btn.classList.add("wrong");
+              v.className = "verdict no";
+              v.textContent = "✗ Wrong — correct answer: " + right;
+            }
+            q.querySelector(".fb").hidden = false;
+            showBtn.textContent = "Answer Shown";
+            showBtn.disabled = true;
+            tally();
+          });
+        });
+
+        var showAllBtn = document.getElementById("showAllAnswers");
+        function updateShowAllButton() {
+          var allVisible = qs.every(function (q) {
+            return q.dataset.done || !q.querySelector(".fb").hidden;
+          });
+          showAllBtn.textContent = allVisible
+            ? "Hide All Answers"
+            : "Show All Answers";
+          showAllBtn.setAttribute("aria-expanded", String(allVisible));
+        }
+        showAllBtn.addEventListener("click", function () {
+          var shouldShow = showAllBtn.getAttribute("aria-expanded") !== "true";
+          qs.forEach(function (q) {
+            revealAnswer(q, shouldShow);
+          });
+          updateShowAllButton();
+        });
+
+        document.getElementById("reset").addEventListener("click", function () {
+          qs.forEach(function (q) {
+            delete q.dataset.done;
+            delete q.dataset.right;
+            q.querySelectorAll("button.opt").forEach(function (b) {
+              b.disabled = false;
+              b.classList.remove("correct", "wrong");
+            });
+            q.querySelector(".fb").hidden = true;
+            var showBtn = q.querySelector("button.show-answer");
+            showBtn.textContent = "Show Answer";
+            showBtn.disabled = false;
+            var verdict = q.querySelector(".verdict");
+            verdict.textContent = "";
+            verdict.className = "verdict";
+          });
+          tally();
+          updateShowAllButton();
+          window.scrollTo({ top: document.getElementById("A").offsetTop - 60 });
+        });
+      })();
+    </script>
+  </body>
+</html>
